@@ -68,6 +68,7 @@ import {
 import { chooserPath } from "./chooser";
 import { copyRow } from "./copy";
 import { orderCountries } from "./country-order";
+import { featuredDestinations } from "./featured";
 import {
   PRODUCT_COUNT_FLOOR,
   hubCardView,
@@ -139,6 +140,8 @@ export interface MegaMenuData {
   readonly occasionsIndex: (locale: LocaleCode) => Promise<string | undefined>;
   readonly destinationsHub: (locale: LocaleCode) => string | undefined;
   readonly corridors: (locale: LocaleCode) => readonly MegaCorridor[];
+  /** The featured destinations here (`featuredDestinations()`, spec 051 §2.5), in any order. */
+  readonly featured: (locale: LocaleCode) => Promise<readonly CountryIso2[]>;
   /** One destination's dated occasions from `from` for `months`, in date order. */
   readonly datedOccasions: (
     iso2: string,
@@ -204,6 +207,7 @@ export const committedMegaMenuData: MegaMenuData = {
           sortWeight: config.sortWeight,
         };
       }),
+  featured: (locale) => featuredDestinations(locale),
   datedOccasions: (iso2, from, months) => upcomingOccasions(iso2, from, months),
   products: () => listProducts(),
   saleableIn: (sku, iso2, locale) =>
@@ -716,11 +720,24 @@ function byPricePanel(locale: LocaleCode, context: Context | null): MegaPanel {
   };
 }
 
-function destinationsPanel(locale: LocaleCode, data: MegaMenuData): MegaPanel {
+/**
+ * The Destinations panel at featured size (spec 051 §2.5, AC-21; TASK-661): the featured
+ * destinations whose guide exists in this locale, then "All destinations". It never lists more
+ * than the featured set, so the 21 guide-only destinations are reached from the hub, the search
+ * and the chooser, not the menu; with none featured it is "All destinations" alone, no heading.
+ */
+async function destinationsPanel(
+  locale: LocaleCode,
+  data: MegaMenuData,
+): Promise<MegaPanel> {
   // Each entry names its country, so each is a direct link in both contexts (item 3). "Ordering
   // open" keys on `deliveryDatesOpen()` (the board's escalation): today every guide is "Opening
   // soon", and a country moves up the day its dates open, with no code change.
-  const corridors = orderCountries(data.corridors(locale), locale);
+  const featured = new Set<string>(await data.featured(locale));
+  const corridors = orderCountries(
+    data.corridors(locale).filter((corridor) => featured.has(corridor.iso2)),
+    locale,
+  );
   const entry = (corridor: MegaCorridor): MegaEntry =>
     link(`destination:${corridor.iso2}`, corridor.nameKey, corridor.path);
   const open = corridors.filter((corridor) => corridor.open).map(entry);
@@ -773,7 +790,7 @@ async function buildModel(
     await sympathyPanel(locale, context, data, featured, now),
     await plantsGiftsPanel(locale, context, data, featured, now),
     byPricePanel(locale, context),
-    destinationsPanel(locale, data),
+    await destinationsPanel(locale, data),
   ].filter(hasContent);
   return MegaMenuModelSchema.parse({
     context: context?.iso2 ?? null,

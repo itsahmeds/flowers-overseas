@@ -25,7 +25,7 @@ import { describe, expect, it } from "vitest";
 import { CONFIG_FILES } from "../../scripts/check-layout.ts";
 import { SCANNED_PATHS } from "../../scripts/check-no-db-imports.ts";
 import { COMPANY } from "../../src/config/company.ts";
-import { COUNTRIES, destinationStateKey } from "../../src/config/countries.ts";
+import { COUNTRIES } from "../../src/config/countries.ts";
 import { launchLocales } from "../../src/config/locales.ts";
 import {
   MEGA_ALL_LABEL_KEYS,
@@ -37,6 +37,7 @@ import {
   RECIPIENT_GROUPS,
 } from "../../src/config/mega-menu.ts";
 import { SITE_LINKS, SITE_LINK_GROUPS } from "../../src/config/site-links.ts";
+import { destinationStateKey } from "../../src/modules/geo/destination-state.ts";
 
 const repoRoot = resolve(__dirname, "../..");
 

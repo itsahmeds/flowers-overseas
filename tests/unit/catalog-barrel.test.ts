@@ -421,6 +421,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
         "countryDisplayName",
         "orderCountries",
         "orderedCountryCodes",
+        // The one "featured" predicate (spec 051 §2.5; TASK-661).
+        "featuredDestinations",
         "chooseSegment",
         "chooserNextPath",
         "chooserPath",
@@ -601,6 +603,8 @@ describe("src/modules/catalog barrel (AC-1)", () => {
       `${moduleDir}/db/saleable.ts`,
       // Existence now and the publish diff (spec 012b §2.3; TASK-295).
       `${moduleDir}/existence.ts`,
+      // The one "featured" predicate (spec 051 §2.5; TASK-661).
+      `${moduleDir}/featured.ts`,
       `${moduleDir}/flags.ts`,
       // Deep-frozen provider values, shared by `static/` and `db/` (TASK-148, TASK-070).
       `${moduleDir}/frozen.ts`,

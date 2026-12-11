@@ -115,13 +115,34 @@ describe("the chooser page (AC-77)", () => {
     expect(
       [...html.matchAll(/<option value="([^"]+)"/gu)].map((match) => match[1]),
     ).toEqual([
+      "Austria",
+      "Belgium",
+      "Bulgaria",
+      "Croatia",
+      "Cyprus",
+      "Czech Republic",
+      "Denmark",
+      "Estonia",
+      "Finland",
       "France",
       "Germany",
+      "Greece",
+      "Hungary",
+      "Ireland",
       "Italy",
+      "Latvia",
+      "Lithuania",
+      "Luxembourg",
+      "Malta",
       "Netherlands",
       "Poland",
+      "Portugal",
       "Romania",
+      "Slovakia",
+      "Slovenia",
       "Spain",
+      "Sweden",
+      "United Kingdom",
     ]);
     // The field is the last `to` in the form: the decision reads the last non-empty value.
     const named = [...tags(html, "button"), ...inputs]
@@ -180,15 +201,20 @@ describe("the chooser page (AC-77)", () => {
         ),
       ].map((match) => `${match[2] ?? ""} ${match[1] ?? ""}`),
     ).toEqual([
+      // Spec 051 §2.6's regions, each in the reader's collation; Northern Europe has no shop
+      // country and is absent.
+      "France /en/choose-country/fr/product/vistula-red",
       "Germany /en/choose-country/de/product/vistula-red",
       "Netherlands /en/choose-country/nl/product/vistula-red",
-      "Poland /en/choose-country/pl/product/vistula-red",
-      "France /en/choose-country/fr/product/vistula-red",
       "Italy /en/choose-country/it/product/vistula-red",
       "Spain /en/choose-country/es/product/vistula-red",
+      "Poland /en/choose-country/pl/product/vistula-red",
       "Romania /en/choose-country/ro/product/vistula-red",
     ]);
-    expect(html).toContain("Central Europe");
+    expect(html).toContain(">Western Europe<");
+    expect(html).toContain(">Southern Europe<");
+    expect(html).toContain(">Central and Eastern Europe<");
+    expect(html).not.toContain("Northern Europe");
   });
 
   it("joins several closest names in the locale's list grammar", async () => {

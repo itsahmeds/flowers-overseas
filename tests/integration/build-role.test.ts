@@ -312,8 +312,9 @@ describe.skipIf(server.url === undefined)(
         cwd: REPO_ROOT,
         timeout: 120_000,
       });
+      // Spec 051: the registry's 28, the 21 new ones inserted by migration 0073 (TASK-657).
       expect(clean.stdout).toContain(
-        "7 countries agree on every registry field",
+        "28 countries agree on every registry field",
       );
       expect(clean.stdout).not.toContain(buildUrl);
 

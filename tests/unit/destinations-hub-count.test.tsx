@@ -60,8 +60,11 @@ const SITE_LINKS_PATH = "../../src/config/site-links.ts";
 const CONTENT_VIEW_PATH = "../../src/modules/geo/content/view.ts";
 const PARTNERS_PATH = "../../src/modules/geo/partners.ts";
 
-/** The extra destination of the "one more" fixture: the Netherlands' row under its own code. */
-const EXTRA = "BE";
+/**
+ * The extra destination of the "one more" fixture: the Netherlands' row under a code no registry
+ * row holds (Monaco; Belgium became a real destination with spec 051).
+ */
+const EXTRA = "MC";
 const TWIN = "NL";
 
 function readMessages(file: string): Record<string, unknown> {

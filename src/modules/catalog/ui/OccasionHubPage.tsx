@@ -26,6 +26,13 @@
  *    cannot express yet (`plan/13` B15) — **is** a row, with the date omitted **and said to be
  *    omitted** (§14 design-round Q6). Never a guess, and never the Western date quietly reused.
  *
+ * **At 28 destinations the table groups by date** (spec 051 §2.5, AC-23; the `d051` block of
+ * `occasion-hub-*.dc.html`; TASK-664): the date leads, rows sharing a date form one `<tbody>`
+ * with the date printed once as its row-group header, sorted by date then by name in the page's
+ * collation, the undated rows last under `occasionHub.dateUnknown`. Every published destination
+ * that keeps the occasion has a row, a guide-only one included, and no row is a link: the country
+ * pages are named under "Where we have a page for it" (`OccasionDateGroupsTable`).
+ *
  * **The third column is TASK-111's** (§14 **A10**): "which of these is a link" arrives with the
  * country-occasion pages it would link to. Until then the table has two columns and no
  * placeholder, and the country pages that *do* exist are named in their own block at the foot of
@@ -55,7 +62,7 @@ import type { ListingDestinationLink, ListingView } from "../listing";
 
 import { HubCoreGrid, HubDestinationRows, HubHead } from "./HubProductsFirst";
 import { ListingBreadcrumb } from "./ListingBreadcrumb";
-import { ListingProse, OccasionDatesTable } from "./ListingChrome";
+import { ListingProse, OccasionDateGroupsTable } from "./ListingChrome";
 import { localeCode, registryLabel } from "./labels";
 
 export interface OccasionHubPageProps {
@@ -153,9 +160,9 @@ export function OccasionHubPage({ view }: OccasionHubPageProps): ReactElement {
                 {hub("datesHeading")}
               </Display>
             </div>
-            <OccasionDatesTable
+            <OccasionDateGroupsTable
               caption={hub("datesCaption", { entity })}
-              columns={[hub("countryColumn"), hub("dateColumn")]}
+              columns={[hub("dateColumn"), hub("countryColumn")]}
               locale={code}
               rows={dates.map((row) => ({
                 key: row.iso2,

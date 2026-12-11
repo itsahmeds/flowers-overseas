@@ -14,7 +14,7 @@ with its purpose and owning spec, so you can open the two or three files the tas
 | Area | What it holds | Entries |
 |---|---|---|
 | [Modules](codebase-map/modules.md) | Module barrels (`src/modules/*/index.ts`) with the tests that import them | 23 |
-| [Config](codebase-map/config.md) | Config and datasets (`src/config/`) | 70 |
+| [Config](codebase-map/config.md) | Config and datasets (`src/config/`) | 71 |
 | [Routes: shop](codebase-map/routes-shop.md) | Public pages under `src/app/[locale]/`: shop, product, info, header slots | 117 |
 | [Routes: buyer](codebase-map/routes-buyer.md) | Checkout, account, tracking and review routes under `src/app/[locale]/` | 88 |
 | [Routes: admin content](codebase-map/routes-admin-content.md) | Admin CMS sections: blog, catalogue, countries, media, feeds, translations | 48 |
@@ -26,8 +26,8 @@ with its purpose and owning spec, so you can open the two or three files the tas
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 742 |
-| `tests/integration/` | 184 |
+| `tests/unit/` | 748 |
+| `tests/integration/` | 187 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 113 |
 | `tests/a11y/` | 23 |

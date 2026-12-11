@@ -373,7 +373,7 @@ describe.skipIf(server.url === undefined)(
 
     it("refuses a destination the configuration does not name, and a scope kind the key does not take", async () => {
       for (const form of [
-        { scopeKind: "country", scopeRef: "GB" },
+        { scopeKind: "country", scopeRef: "US" },
         { scopeKind: "global", scopeRef: "*" },
       ]) {
         expect(

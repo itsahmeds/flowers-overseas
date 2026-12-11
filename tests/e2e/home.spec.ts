@@ -39,7 +39,13 @@ const HOW_IT_WORKS = "[data-fo-how-it-works]";
 const FAQ = "[data-fo-faq]";
 /** The seven Phase-0 destinations of `src/config/countries.ts`, restated (AC-11). */
 const DESTINATION_CODES = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"] as const;
+// Spec 051 AC-20: the home block lists the featured destinations only (a shop root each), which
+// are the seven above; the registry's other 21 are reached through the hub link under them.
 const DESTINATIONS_COUNT = DESTINATION_CODES.length;
+/** The hub link under the chips (`home.destinations.all`, spec 051 AC-20). */
+const DESTINATIONS_ALL = "[data-fo-destinations-all] a";
+/** The hub's own count with the committed registry: the 28 destinations it lists. */
+const HUB_COUNT = 28;
 
 test.describe("the locale home, above the fold", () => {
   for (const path of LOCALES) {
@@ -118,8 +124,12 @@ test.describe("the locale home, above the fold", () => {
       // v3 (AC-73): a chip links its guide and nothing else; countries are data, so no one
       // destination gets a shop link of its own. `/de` and `/pl` have no guide, so no link.
       const expected = path === "/de" || path === "/pl" ? 0 : 7;
+      await expect(
+        page.locator(`${DESTINATIONS} [data-fo-destination] a[href]`),
+      ).toHaveCount(expected);
+      // Spec 051 AC-20: plus the one hub link, in every locale (the hub exists in all four).
       await expect(page.locator(`${DESTINATIONS} a[href]`)).toHaveCount(
-        expected,
+        expected + 1,
       );
       if (expected > 0)
         await expect(
@@ -173,7 +183,7 @@ test.describe("the locale home, above the fold", () => {
       // `tests/e2e/destinations-hub.spec.ts` crawl them for their status (spec 007 AC-17).
       await expect(
         page.locator(`${DESTINATIONS} a[href^="/"]:not([href*="#"])`),
-      ).toHaveCount(path === "/de" || path === "/pl" ? 0 : 7);
+      ).toHaveCount(path === "/de" || path === "/pl" ? 1 : 8);
       // Copy only: a waiting-list capture is a personal-data flow spec 010/016 owns, and an
       // inert field would be a dark pattern.
       await expect(
@@ -327,4 +337,69 @@ test.describe("the home's display-face swaps stay small", () => {
       }
     }
   }
+});
+
+/**
+ * Spec 051 AC-20, T-20 (TASK-661): the destinations block at featured size, served. The chips are
+ * the featured destinations (the seven with a shop root) in the one country order; the hub link
+ * states the hub's own count and answers 200; on a phone the chips are one sideways row and the
+ * link sits below it.
+ */
+test.describe("the home destinations block at featured size (spec 051 AC-20)", () => {
+  test("/en-gb: seven chips in the one country order, then the hub link with the hub's count", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/en-gb");
+    const chips = page.locator(`${DESTINATIONS} [data-fo-destination]`);
+    await expect(chips).toHaveCount(DESTINATIONS_COUNT);
+    const order = await chips.evaluateAll((items) =>
+      items.map((item) => item.getAttribute("data-fo-destination")),
+    );
+    expect(order).toEqual(["FR", "DE", "IT", "NL", "PL", "RO", "ES"]);
+    // No guide-only destination has a chip.
+    await expect(
+      page.locator(`${DESTINATIONS} [data-fo-destination="AT"]`),
+    ).toHaveCount(0);
+
+    const all = page.locator(`${DESTINATIONS} ${DESTINATIONS_ALL}`);
+    await expect(all).toHaveCount(1);
+    await expect(all).toHaveText(`See all ${HUB_COUNT} destinations`);
+    await expect(all).toHaveAttribute("href", "/en-gb/send-flowers-to");
+    expect((await request.get("/en-gb/send-flowers-to")).status()).toBe(200);
+    // The hub's intro states the same number.
+    await page.goto("/en-gb/send-flowers-to");
+    await expect(page.locator("main")).toContainText(`${HUB_COUNT} countries`);
+  });
+
+  test("/en: on a phone the chips are one row that scrolls, and the hub link sits below it", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "the phone layout");
+    await page.goto("/en");
+    const row = page.locator(`${DESTINATIONS} [data-fo-destination-chips]`);
+    const tops = await page
+      .locator(`${DESTINATIONS} [data-fo-destination]`)
+      .evaluateAll((items) =>
+        items.map((item) => Math.round(item.getBoundingClientRect().top)),
+      );
+    expect(tops).toHaveLength(DESTINATIONS_COUNT);
+    expect(new Set(tops).size).toBe(1);
+    const overflow = await row.evaluate(
+      (element) => element.scrollWidth > element.clientWidth,
+    );
+    expect(overflow).toBe(true);
+    const rowBox = await row.boundingBox();
+    const linkBox = await page
+      .locator(`${DESTINATIONS} ${DESTINATIONS_ALL}`)
+      .boundingBox();
+    expect(rowBox).not.toBeNull();
+    expect(linkBox).not.toBeNull();
+    expect(linkBox?.y ?? 0).toBeGreaterThanOrEqual(
+      (rowBox?.y ?? 0) + (rowBox?.height ?? 0),
+    );
+    // A 44 px target.
+    expect(linkBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+  });
 });

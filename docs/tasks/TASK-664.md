@@ -42,7 +42,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-12: the occasion hub table grouped by date (`OccasionDateGroupsTable`, `occasionDateGroups()` in `ListingChrome.tsx`), the new heading and caption, the `occasionCalendar` seam on `listingView()`; T-23 in `tests/integration/occasion-hub-dates-28.test.ts`, hub unit tests and `hubs.spec.ts` updated. Next: visual baselines through the label.
 
 ## Result
 

@@ -242,6 +242,7 @@ describe("the committed migration set", () => {
       "0070_credit_share_cap.sql",
       "0071_florist_cannot_deliver.sql",
       "0072_locale_de_pl_shown.sql",
+      "0073_more_destinations.sql",
     ]);
   });
 });

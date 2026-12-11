@@ -119,7 +119,8 @@ test.describe("the chooser page (AC-77, T-83)", () => {
       );
       expect(page.html).toContain("<main");
       expect(page.html).not.toMatch(/role="dialog"|aria-modal|<dialog\b/u);
-      expect(mainOf(page.html).match(/<option value="/gu)).toHaveLength(7);
+      // Every registry country, spec 051's 21 included.
+      expect(mainOf(page.html).match(/<option value="/gu)).toHaveLength(28);
       expect(mainOf(page.html)).toContain(
         "We will remember this country on this device. Change it any time under Sending to.",
       );
@@ -197,8 +198,12 @@ test.describe("the choice (AC-78, T-84)", () => {
     expect(page.status).toBe(200);
     expect(page.setCookies).toEqual([]);
     expect(page.html).toContain("We could not find “Swedn”.");
+    // Sweden is a registry country since spec 051, the nearest name; Spain is the next.
     expect(page.html).toMatch(
-      /Did you mean <a[^>]*href="\/en\/choose-country\/es\/product\/vistula-red"[^>]*rel="nofollow"[^>]*>Spain<\/a>\?/u,
+      /Did you mean <a[^>]*href="\/en\/choose-country\/se\/product\/vistula-red"[^>]*rel="nofollow"[^>]*>Sweden<\/a>/u,
+    );
+    expect(page.html).toMatch(
+      /<a[^>]*href="\/en\/choose-country\/es\/product\/vistula-red"[^>]*rel="nofollow"[^>]*>Spain<\/a>\?/u,
     );
     expect(page.html.match(/data-fo-choose-country="[a-z]{2}"/gu)).toHaveLength(
       7,

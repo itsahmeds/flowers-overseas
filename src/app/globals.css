@@ -793,6 +793,16 @@
   @apply text-ink-muted text-ui group-open/mega:bg-sage-wash group-open/mega:text-ink inline-flex min-h-(--target-min) cursor-pointer list-none items-center gap-[7px] rounded-full px-[11px] whitespace-nowrap select-none after:size-[6px] after:-translate-y-[2px] after:rotate-45 after:border-e-[1.5px] after:border-b-[1.5px] after:border-current after:opacity-70 after:content-[''] group-open/mega:after:translate-y-[2px] group-open/mega:after:-rotate-[135deg] [&::-webkit-details-marker]:hidden;
 }
 
+/* A panel column's heading (`MegaMenu`, `.cm-col h3`), on the desktop panel and in the accordion. */
+@utility fo-mega-heading {
+  @apply text-ink-3 font-body mb-[6px] text-xs font-bold tracking-(--tracking-label) uppercase;
+}
+
+/* A panel entry's row (`MegaMenu`, `.cm-col li > a`), its link or its facet button (spec 051). */
+@utility fo-mega-entry {
+  @apply text-ink text-ui flex min-h-[36px] w-full items-center gap-[10px] text-start hover:underline;
+}
+
 /* The phone Menu's six accordion summaries (`MegaMenu`): the label and its `+`/`−`. */
 @utility fo-acc-sum {
   @apply display text-ink after:font-body after:text-link flex min-h-[56px] cursor-pointer list-none items-center justify-between text-[21px] select-none after:text-[22px] after:font-bold after:content-['+'] group-open/acc:after:content-['−'] [&::-webkit-details-marker]:hidden;

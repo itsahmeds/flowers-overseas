@@ -10268,6 +10268,116 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "destinations.at.in",
+      "localeCode": "en",
+      "valueHash": "5287ec0ca581187679acb935428d2859fa8c2607744eb3d9d72d93eb10c64fa3",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 2); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.at.name",
+      "localeCode": "en",
+      "valueHash": "010e242fef548b4d3b37249f37bb3db6d44996b35a27766e2e210126cda543b0",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 1); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.be.in",
+      "localeCode": "en",
+      "valueHash": "9276c9d8a8d5eb3ae6015a97bb230fd53300901bf5c086997e21fd2426c0c7fc",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 4); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.be.name",
+      "localeCode": "en",
+      "valueHash": "f5c426e35235fb2cf4dc0e519e773ee6c875dd7848708423e7399f828cf3ebed",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 3); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.bg.in",
+      "localeCode": "en",
+      "valueHash": "f3f43db572e9093c8e9264f94b6e3df11cd680aaf303f817e192697c383e2420",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 6); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.bg.name",
+      "localeCode": "en",
+      "valueHash": "8a3abaf8b631e1c5cb5b195d657aff4320e796789852a0155444fffbe808a9de",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 5); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.cy.in",
+      "localeCode": "en",
+      "valueHash": "e0044bfce8f54a638f40c66d17b88fefc45714fdb5f77b71cdee5824ab46a823",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 10); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.cy.name",
+      "localeCode": "en",
+      "valueHash": "1136fe411f96143c2bd584753a8fa34dda0640e4c94664f598ad78ed7b5254c5",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 9); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.cz.in",
+      "localeCode": "en",
+      "valueHash": "f708389b1178b86f309add478d127fa85b14136dc66fc70a05892912a73300ad",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 12); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.cz.name",
+      "localeCode": "en",
+      "valueHash": "2d678640621497e7140d780039590a4dd4fa389b63bf04cbb94f49728141aee3",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 11); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "destinations.de.name",
       "localeCode": "en",
       "valueHash": "911c56420d70cd0e56bb4aa6309bddd95baeea90806b0c29ae07c7702122d10a",
@@ -10275,6 +10385,50 @@
       "decision": "approved",
       "attesterName": "founder",
       "attestedAt": "2026-09-09T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.dk.in",
+      "localeCode": "en",
+      "valueHash": "20181722f974d0aa42f481ca67bfd5695dbb0505e612ed509ccace10f6459933",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 14); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.dk.name",
+      "localeCode": "en",
+      "valueHash": "fafe4190ec4e6ad0c44ab383a452a828615ccd4f27d23c211f1f80e4236f6db7",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 13); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.ee.in",
+      "localeCode": "en",
+      "valueHash": "af645ef100bd4a2f2e7139b098af64f4f7439542a03cfcff45fc751e2a6d9225",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 16); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.ee.name",
+      "localeCode": "en",
+      "valueHash": "47a17c0a063b9c2ea6a9f6b93f42d6ccdad1c325e7786aca5f5f85dc98d7e757",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 15); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
       "channel": "import"
     },
     {
@@ -10290,6 +10444,28 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "destinations.fi.in",
+      "localeCode": "en",
+      "valueHash": "e682f5a9a20da938947770edac580e5f41c9908906945d72dbe5daf86074a6e3",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 18); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.fi.name",
+      "localeCode": "en",
+      "valueHash": "8fa32ff927be4fbbae4ed46869ed864365bfa45034b96bdf67beba91ee7b17eb",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 17); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "destinations.fr.name",
       "localeCode": "en",
       "valueHash": "9f7068081c1c255685bd03eb6f1b4590199454b0c47e200c2db392d949451666",
@@ -10301,6 +10477,116 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "destinations.gb.in",
+      "localeCode": "en",
+      "valueHash": "f2267b46090f2602a1b57ac0b7d04c8d25704517cc63f353e67086c2a39a133c",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 42); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.gb.name",
+      "localeCode": "en",
+      "valueHash": "bb190c854fdb6c7762c4bb5fc0da8cd1e9470b884a331006d013dab0c29437cc",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 41); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.gr.in",
+      "localeCode": "en",
+      "valueHash": "eba356677405e017f12d30f994eb307851464e1cf6d481a980434fef999ada47",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 20); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.gr.name",
+      "localeCode": "en",
+      "valueHash": "6bbd837da8d4256f95d2ae0cd22f2b7db110eb556180f3da1c8b1bded8557e1a",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 19); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.hr.in",
+      "localeCode": "en",
+      "valueHash": "5438ff3eddc15d6b56d4e47ce62b897dc017da3a6296db085345174ee310f210",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 8); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.hr.name",
+      "localeCode": "en",
+      "valueHash": "1d9351b6dbb7607cd2ebf69fea3f78c2b1e377bd69bd34f809c96ecfa1d659bc",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 7); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.hu.in",
+      "localeCode": "en",
+      "valueHash": "53e30392e9701c2dbef584cf53af95c1a243b37aa50b450993fdfafb1e7fce3c",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 22); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.hu.name",
+      "localeCode": "en",
+      "valueHash": "4a3ffc5616c0b48e9964883a09e06f38560a225295120d17b666df216e23e7b2",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 21); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.ie.in",
+      "localeCode": "en",
+      "valueHash": "a8a4e0247706e739ed2308af69f030227e85eaa2102fb2162e54e0be64edb9cb",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 24); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.ie.name",
+      "localeCode": "en",
+      "valueHash": "bb07e96b79c3f63e79fd95488c25efb6881d1264cc5ef0cf781470ad389adc85",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 23); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "destinations.it.name",
       "localeCode": "en",
       "valueHash": "10b33fdb69410930a2f35f2f97e93d05d2579b6eadef9c8bfbf8ce8dac19414d",
@@ -10308,6 +10594,94 @@
       "decision": "approved",
       "attesterName": "founder",
       "attestedAt": "2026-09-09T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.lt.in",
+      "localeCode": "en",
+      "valueHash": "0015e600ffcf8c134e22c10eafbe9421dfe7be01d5aa571af93851def1f56bff",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 28); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.lt.name",
+      "localeCode": "en",
+      "valueHash": "45e3008b35a080173d7468b8967f3047f63f951f42af777e5932662394bba3a8",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 27); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.lu.in",
+      "localeCode": "en",
+      "valueHash": "c163f9484dce923ab357c82f2b4c64dd700e6911c825f43df7293fbbade043e0",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 30); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.lu.name",
+      "localeCode": "en",
+      "valueHash": "820814189b9de1824327f66298e7979d81c1d3e76086950c35f128a2a6af2320",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 29); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.lv.in",
+      "localeCode": "en",
+      "valueHash": "705184e8edd4949c59782d44cb7a836a0ef1dad78c01696225549efb5a0d31e1",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 26); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.lv.name",
+      "localeCode": "en",
+      "valueHash": "ad5242ac3bd76f5a3572a425671e2f4a173615482b25308ef108f9ca5e6ff99c",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 25); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.mt.in",
+      "localeCode": "en",
+      "valueHash": "30ce14e58d43a2406fab027740104d98b8ccc568be664c05b03da8f181d98f42",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 32); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.mt.name",
+      "localeCode": "en",
+      "valueHash": "955287b776c3834d347910693575b2a22a0c8248ee61a86289c01284ec2f4aa6",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 31); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
       "channel": "import"
     },
     {
@@ -10345,6 +10719,28 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "destinations.pt.in",
+      "localeCode": "en",
+      "valueHash": "7fbce98799676c8a8fdf4058b71a7471218994eff568bb692307ef19edb3a112",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 34); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.pt.name",
+      "localeCode": "en",
+      "valueHash": "fa0c9fefdaed5b9c1365e3e43271084f9de3fe7eb9fdba44bb2d729a3d9f3963",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 33); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "destinations.ro.name",
       "localeCode": "en",
       "valueHash": "b340a64b4965d1ed08a25dde177fccb8d0c17eb546adea68d0b4ff246d9b37ac",
@@ -10352,6 +10748,72 @@
       "decision": "approved",
       "attesterName": "founder",
       "attestedAt": "2026-09-09T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.se.in",
+      "localeCode": "en",
+      "valueHash": "093f939daa57e2ef3aaf79945d3471ef0f083ec557425fbc0a2491782af75511",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 40); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.se.name",
+      "localeCode": "en",
+      "valueHash": "4dc35ee027887ad6fb6be05b0d2e4e5b91163a7357a200828921bd093ac4987b",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 39); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.si.in",
+      "localeCode": "en",
+      "valueHash": "75cd5477a2f0c2531851b83f204dada7e1d7beef1dd9b252651dcec83dc168aa",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 38); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.si.name",
+      "localeCode": "en",
+      "valueHash": "96b81a84ea08292718144741edcd4d5e147acea451ad6768af7d813aa580143f",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 37); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.sk.in",
+      "localeCode": "en",
+      "valueHash": "5727ee1ffe1f38116b60b74a8be282e927d7adb804eab533e86c7e9d88ff78cb",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 36); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.sk.name",
+      "localeCode": "en",
+      "valueHash": "44e63fe18e9c8ec4e1bd518e28a22e26a42d395401e6a29bf76fea9e01d2a004",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 35); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
       "channel": "import"
     },
     {
@@ -10374,6 +10836,17 @@
       "decision": "approved",
       "attesterName": "founder (delegated), 2026-10-31: recorded by the orchestrator with record-approval-289.py under the founder's blanket approval of 2026-10-31 (\"you have my approval, just do it\"); the founder did not read this text",
       "attestedAt": "2026-10-31T19:00:46.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinations.state.waitingList",
+      "localeCode": "en",
+      "valueHash": "447bf022f4e0ccbabaad0d1b6274134b6cc593c4a45a3022560c2305423ea721",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 43); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
       "channel": "import"
     },
     {
@@ -10455,6 +10928,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "destinationsHub.region.centralEasternEurope",
+      "localeCode": "en",
+      "valueHash": "cf5a86956c230e097e1c1e8f2149d2d30c404bc9674b3d9684944cf66667e0bb",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 47); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "destinationsHub.region.centralEurope",
       "localeCode": "en",
       "valueHash": "1c4e7f621cf166dac2045287b66fe46c26e6a0a41637fdadf2fa0b31cb000e4f",
@@ -10466,6 +10950,17 @@
     },
     {
       "subjectKind": "message",
+      "subjectRef": "destinationsHub.region.northernEurope",
+      "localeCode": "en",
+      "valueHash": "45a84290b27b79e04d1a624f7db16b8af0e7d59e25228becba5b0abb9ff7d8f6",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 45); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
       "subjectRef": "destinationsHub.region.southEasternEurope",
       "localeCode": "en",
       "valueHash": "875ab21218d03377db183e63261e452ba3b33d08113854e36b062b415e9836f0",
@@ -10473,6 +10968,28 @@
       "decision": "approved",
       "attesterName": "founder (docs/design/wireframes/all-destinations-desktop.dc.html and -mobile, 2026-09-15 design round; transcribed by TASK-092)",
       "attestedAt": "2026-09-16T00:00:00.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinationsHub.region.southernEurope",
+      "localeCode": "en",
+      "valueHash": "04ee4d1504eefe4a55c50a6c4cb4e794fe369fc099485088c7e6616918311e00",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 46); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
+      "channel": "import"
+    },
+    {
+      "subjectKind": "message",
+      "subjectRef": "destinationsHub.region.westernEurope",
+      "localeCode": "en",
+      "valueHash": "2ece1084977625c30331140a4e526f8c30a5d0c7772d8593df1ad68127cc634d",
+      "sourceHash": null,
+      "decision": "approved",
+      "attesterName": "founder (delegated), 2026-12-12: recorded by the orchestrator with record-approval-657.py under the founder's blanket approval of 2026-10-31 (spec 003 A-founder-2026-10-31a), after checking the exact text against spec 051 Appendix A and A-orchestrator-2026-12-11a (entry 44); spec 051 more destinations (TASK-657, TASK-658); the founder did not read this text",
+      "attestedAt": "2026-12-11T23:18:20.000Z",
       "channel": "import"
     },
     {

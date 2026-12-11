@@ -43,7 +43,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-12: `featuredDestinations()` (`src/modules/catalog/featured.ts`), the Destinations panel filtered to it, the four-column layout above 14 entries, the home block's featured chips and hub link (`home.destinations.all`); unit tests and the home e2e. The header budget red on PR 895 is the chooser datalist's 21 new names (measured), not the panel; met by moving the panel entry and heading class lists to header utilities. Next: rebase on PR 895's new head, visual baselines through the label, self-review.
 
 ## Result
 

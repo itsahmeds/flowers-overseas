@@ -192,6 +192,18 @@ test.describe("what the hubs render (AC-11, §13 Q4)", () => {
     expect(table).toMatch(/\d{1,2} May 2027/u);
     // The third column ("which of these is a link") is TASK-111's (§14 A10).
     await expect(page.locator("table thead th")).toHaveCount(2);
+    // Spec 051 AC-23 (TASK-664): the date leads, the rows group by it, one `<tbody>` per date
+    // with the date printed once as its row-group header, and no row of the table is a link.
+    await expect(page.locator("table thead th").first()).toHaveText("Date");
+    const groups = await page.locator("table tbody").count();
+    expect(groups).toBeGreaterThan(1);
+    await expect(page.locator('table tbody th[scope="rowgroup"]')).toHaveCount(
+      groups,
+    );
+    await expect(page.locator("table tbody a")).toHaveCount(0);
+    await expect(page.locator("#hub-dates-heading")).toHaveText(
+      "The date in each country",
+    );
   });
 
   test("an evergreen occasion has no date table at all (§14 A1)", async ({

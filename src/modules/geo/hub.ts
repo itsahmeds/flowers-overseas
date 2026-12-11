@@ -22,8 +22,8 @@
  * data" proof, and the reason this function lives in `modules/geo` rather than in each caller.
  *
  * **The hub's grouping is registry data.** `countries.ts` carries each destination's `region`
- * (the founder's 2026-09-15 ruling (b): Central Europe · Western and Southern Europe ·
- * South-eastern Europe), and the order **inside** a group is `collator(locale)` over the
+ * (spec 051 §2.6: Western · Northern · Southern · Central and Eastern Europe, which replaced the
+ * founder's three groups of 2026-09-15 (b)), and the order **inside** a group is `collator(locale)` over the
  * translated names, so Polish sorts its own way (§7). A region whose destinations all lack a page
  * in this locale renders **nothing** — not a heading, not an empty grid — and a locale where no
  * destination has a page renders the whole-page empty state instead of three empty headings
@@ -165,16 +165,19 @@ export function hubView(
     nameOf(destination.nameKey),
   );
 
+  // A locale with nothing to link to renders no region at all, headings included (the page's
+  // empty state). Otherwise every region with a member renders, its unlinked rows as text, so
+  // the page lists every destination it counts (spec 051: Northern Europe has no guide yet).
+  const anyLinked = ordered.some(
+    (destination) => destination.href !== undefined,
+  );
   const regions = countryRegions.flatMap((region): HubRegionView[] => {
     const members = ordered.filter(
       (destination) =>
         activeCountries().find((country) => country.iso2 === destination.iso2)
           ?.region === region,
     );
-    // A region with nothing to link to renders nothing at all — heading included.
-    if (!members.some((destination) => destination.href !== undefined)) {
-      return [];
-    }
+    if (!anyLinked || members.length === 0) return [];
     return [
       { region, headingKey: regionHeadingKey(region), destinations: members },
     ];

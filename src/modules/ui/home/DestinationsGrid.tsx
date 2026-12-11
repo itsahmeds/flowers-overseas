@@ -13,6 +13,13 @@
  * state, it is the block's caption under the line and no chip carries it; when states differ,
  * every chip carries its own and there is no caption (`sharedStateKey()`).
  *
+ * **At featured size** (spec 051 §2.5, AC-20; TASK-661; the `d051` block of `home-*.dc.html`):
+ * the home names only the featured destinations (`featuredDestinations(locale)`, the shop set,
+ * today the seven), in that list's order, then one text link to the hub stating the hub's own
+ * count (`home.destinations.all`), on its own line under the chips. The home does not grow with
+ * the registry: a guide-only destination never has a chip. With no featured destination the block
+ * is the eyebrow, the heading, the line and the hub link only (no caption, no empty row).
+ *
  * The id is `DESTINATIONS_ANCHOR`, the target older links into the home name.
  */
 import { useTranslations } from "next-intl";
@@ -22,7 +29,12 @@ import { sharedStateKey } from "../../geo";
 
 import { Chip } from "../primitives/Chip.tsx";
 import { StateLine } from "../primitives/StateLine.tsx";
-import { Display, Eyebrow, HEADING_EM } from "../primitives/typography.tsx";
+import {
+  Display,
+  Eyebrow,
+  HEADING_EM,
+  TextLink,
+} from "../primitives/typography.tsx";
 
 import {
   type DestinationStatusProvider,
@@ -37,23 +49,47 @@ export const DESTINATIONS_ANCHOR = "destinations";
 
 const HEADING_ID = "destinations-heading";
 
+/** The hub link under the chips: the hub's path and the number of destinations it lists. */
+export interface DestinationsHubLink {
+  readonly href: string;
+  /** The hub's own count (`hubView(locale).destinations.length`, spec 007 AC-37). */
+  readonly count: number;
+}
+
 export interface DestinationsGridProps {
   readonly locale: string;
   readonly headingLevel?: "h2" | "h3";
   readonly provider?: DestinationStatusProvider;
+  /**
+   * The featured destinations (`featuredDestinations(locale)`), in their order: the only chips
+   * drawn. Absent, every destination the provider lists (a gallery or a seam test); the home
+   * always passes it.
+   */
+  readonly featured?: readonly string[];
+  /** The hub link under the chips; absent where the hub does not exist. */
+  readonly hub?: DestinationsHubLink | undefined;
 }
 
 export function DestinationsGrid({
   locale,
   headingLevel = "h2",
   provider,
+  featured,
+  hub: hubLink,
 }: DestinationsGridProps): ReactElement {
   const t = useTranslations() as unknown as LabelTranslator;
   const home = useTranslations("home");
   const hub = useTranslations("destinationsHub");
   const source = provider ?? getDestinationStatusProvider();
-  // The provider owns the order (the one country order); the grid does not re-sort.
-  const destinations = source.list(locale, (nameKey) => t(nameKey));
+  // The provider owns the order (the one country order); the grid does not re-sort. The featured
+  // list is in that same order, and when it is given it is the set and the order drawn.
+  const listed = source.list(locale, (nameKey) => t(nameKey));
+  const destinations =
+    featured === undefined
+      ? listed
+      : featured.flatMap((iso2) =>
+          listed.filter((destination) => destination.iso2 === iso2),
+        );
   const shared = sharedStateKey(destinations);
 
   return (
@@ -83,44 +119,59 @@ export function DestinationsGrid({
       )}
       {/* The phone draws one row that scrolls (`.M .dest-chips`, spec 004 AC-49; TASK-232, QA-3
           D-12), named by the heading; from `md` the chips wrap. With no chip a link, the row
-          takes the focus itself so the keyboard can scroll it. */}
-      <ul
-        aria-labelledby={HEADING_ID}
-        className="m-0 mt-[18px] flex list-none gap-[10px] p-0 max-md:-mx-(--gutter-s) max-md:snap-x max-md:scroll-px-(--gutter-s) max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-(--gutter-s) md:flex-wrap"
-        data-fo-destination-chips
-        {...(destinations.some((destination) => destination.href !== undefined)
-          ? {}
-          : { tabIndex: 0 })}
-      >
-        {destinations.map((destination) => (
-          <li
-            key={destination.iso2}
-            className="flex-none snap-start"
-            data-fo-destination={destination.iso2}
-          >
-            <Chip
-              tone={destination.delivering ? "accent" : "neutral"}
-              {...(destination.href === undefined
-                ? {}
-                : { href: destination.href })}
+          takes the focus itself so the keyboard can scroll it. No featured destination: no row. */}
+      {destinations.length === 0 ? null : (
+        <ul
+          aria-labelledby={HEADING_ID}
+          className="m-0 mt-[18px] flex list-none gap-[10px] p-0 max-md:-mx-(--gutter-s) max-md:snap-x max-md:scroll-px-(--gutter-s) max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-(--gutter-s) md:flex-wrap"
+          data-fo-destination-chips
+          {...(destinations.some(
+            (destination) => destination.href !== undefined,
+          )
+            ? {}
+            : { tabIndex: 0 })}
+        >
+          {destinations.map((destination) => (
+            <li
+              key={destination.iso2}
+              className="flex-none snap-start"
+              data-fo-destination={destination.iso2}
             >
-              {t(destination.nameKey)}
-              {shared === undefined ? (
-                <small
-                  className={[
-                    "text-fine font-normal",
-                    destination.delivering
-                      ? "text-on-accent"
-                      : "text-ink-subtle",
-                  ].join(" ")}
-                >
-                  {t(destination.stateKey)}
-                </small>
-              ) : null}
-            </Chip>
-          </li>
-        ))}
-      </ul>
+              <Chip
+                tone={destination.delivering ? "accent" : "neutral"}
+                {...(destination.href === undefined
+                  ? {}
+                  : { href: destination.href })}
+              >
+                {t(destination.nameKey)}
+                {shared === undefined ? (
+                  <small
+                    className={[
+                      "text-fine font-normal",
+                      destination.delivering
+                        ? "text-on-accent"
+                        : "text-ink-subtle",
+                    ].join(" ")}
+                  >
+                    {t(destination.stateKey)}
+                  </small>
+                ) : null}
+              </Chip>
+            </li>
+          ))}
+        </ul>
+      )}
+      {hubLink === undefined ? null : (
+        <p className="m-0 mt-[18px]" data-fo-destinations-all="">
+          <TextLink
+            arrow
+            className="text-ui min-h-(--target-min)"
+            href={hubLink.href}
+          >
+            {home("destinations.all", { count: hubLink.count })}
+          </TextLink>
+        </p>
+      )}
     </section>
   );
 }

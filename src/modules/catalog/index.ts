@@ -464,6 +464,10 @@ export {
   orderCountries,
   orderedCountryCodes,
 } from "./country-order";
+// The one "featured" predicate (spec 051 §2.5, §5.2; TASK-661): the destinations whose shop root
+// exists in a locale, in the one country order. The home's chips and the header's Destinations
+// panel read it, so neither grows with the registry.
+export { featuredDestinations } from "./featured";
 export {
   type ChooserNext,
   type CountryVersion,
