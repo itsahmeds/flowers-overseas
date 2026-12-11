@@ -41,7 +41,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved on CI logs: twelve recent runs, build medians 146 to 312 ms on the same code; both red runs had a build under 300 ms. Fix in ad9d11ffa (fastest of seven builds, same-document-count check). Mutation bb2ddfd1c (200 ms busy wait in `buildIndex`) pushed to PR 887 to get a red CI run; revert next.
 
 ## Result
 
