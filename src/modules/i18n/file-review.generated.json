@@ -6873,6 +6873,106 @@
     ],
     [
       "message",
+      "destinations.at.in",
+      "en",
+      "5287ec0ca581187679acb935428d2859fa8c2607744eb3d9d72d93eb10c64fa3",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.at.name",
+      "en",
+      "010e242fef548b4d3b37249f37bb3db6d44996b35a27766e2e210126cda543b0",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.be.in",
+      "en",
+      "9276c9d8a8d5eb3ae6015a97bb230fd53300901bf5c086997e21fd2426c0c7fc",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.be.name",
+      "en",
+      "f5c426e35235fb2cf4dc0e519e773ee6c875dd7848708423e7399f828cf3ebed",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.bg.in",
+      "en",
+      "f3f43db572e9093c8e9264f94b6e3df11cd680aaf303f817e192697c383e2420",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.bg.name",
+      "en",
+      "8a3abaf8b631e1c5cb5b195d657aff4320e796789852a0155444fffbe808a9de",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.cy.in",
+      "en",
+      "e0044bfce8f54a638f40c66d17b88fefc45714fdb5f77b71cdee5824ab46a823",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.cy.name",
+      "en",
+      "1136fe411f96143c2bd584753a8fa34dda0640e4c94664f598ad78ed7b5254c5",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.cz.in",
+      "en",
+      "f708389b1178b86f309add478d127fa85b14136dc66fc70a05892912a73300ad",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.cz.name",
+      "en",
+      "2d678640621497e7140d780039590a4dd4fa389b63bf04cbb94f49728141aee3",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
       "destinations.de.name",
       "en",
       "911c56420d70cd0e56bb4aa6309bddd95baeea90806b0c29ae07c7702122d10a",
@@ -6880,6 +6980,46 @@
       "approved",
       "import",
       "2026-09-09"
+    ],
+    [
+      "message",
+      "destinations.dk.in",
+      "en",
+      "20181722f974d0aa42f481ca67bfd5695dbb0505e612ed509ccace10f6459933",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.dk.name",
+      "en",
+      "fafe4190ec4e6ad0c44ab383a452a828615ccd4f27d23c211f1f80e4236f6db7",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.ee.in",
+      "en",
+      "af645ef100bd4a2f2e7139b098af64f4f7439542a03cfcff45fc751e2a6d9225",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.ee.name",
+      "en",
+      "47a17c0a063b9c2ea6a9f6b93f42d6ccdad1c325e7786aca5f5f85dc98d7e757",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
     ],
     [
       "message",
@@ -6893,6 +7033,26 @@
     ],
     [
       "message",
+      "destinations.fi.in",
+      "en",
+      "e682f5a9a20da938947770edac580e5f41c9908906945d72dbe5daf86074a6e3",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.fi.name",
+      "en",
+      "8fa32ff927be4fbbae4ed46869ed864365bfa45034b96bdf67beba91ee7b17eb",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
       "destinations.fr.name",
       "en",
       "9f7068081c1c255685bd03eb6f1b4590199454b0c47e200c2db392d949451666",
@@ -6903,6 +7063,106 @@
     ],
     [
       "message",
+      "destinations.gb.in",
+      "en",
+      "f2267b46090f2602a1b57ac0b7d04c8d25704517cc63f353e67086c2a39a133c",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.gb.name",
+      "en",
+      "bb190c854fdb6c7762c4bb5fc0da8cd1e9470b884a331006d013dab0c29437cc",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.gr.in",
+      "en",
+      "eba356677405e017f12d30f994eb307851464e1cf6d481a980434fef999ada47",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.gr.name",
+      "en",
+      "6bbd837da8d4256f95d2ae0cd22f2b7db110eb556180f3da1c8b1bded8557e1a",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.hr.in",
+      "en",
+      "5438ff3eddc15d6b56d4e47ce62b897dc017da3a6296db085345174ee310f210",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.hr.name",
+      "en",
+      "1d9351b6dbb7607cd2ebf69fea3f78c2b1e377bd69bd34f809c96ecfa1d659bc",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.hu.in",
+      "en",
+      "53e30392e9701c2dbef584cf53af95c1a243b37aa50b450993fdfafb1e7fce3c",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.hu.name",
+      "en",
+      "4a3ffc5616c0b48e9964883a09e06f38560a225295120d17b666df216e23e7b2",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.ie.in",
+      "en",
+      "a8a4e0247706e739ed2308af69f030227e85eaa2102fb2162e54e0be64edb9cb",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.ie.name",
+      "en",
+      "bb07e96b79c3f63e79fd95488c25efb6881d1264cc5ef0cf781470ad389adc85",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
       "destinations.it.name",
       "en",
       "10b33fdb69410930a2f35f2f97e93d05d2579b6eadef9c8bfbf8ce8dac19414d",
@@ -6910,6 +7170,86 @@
       "approved",
       "import",
       "2026-09-09"
+    ],
+    [
+      "message",
+      "destinations.lt.in",
+      "en",
+      "0015e600ffcf8c134e22c10eafbe9421dfe7be01d5aa571af93851def1f56bff",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.lt.name",
+      "en",
+      "45e3008b35a080173d7468b8967f3047f63f951f42af777e5932662394bba3a8",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.lu.in",
+      "en",
+      "c163f9484dce923ab357c82f2b4c64dd700e6911c825f43df7293fbbade043e0",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.lu.name",
+      "en",
+      "820814189b9de1824327f66298e7979d81c1d3e76086950c35f128a2a6af2320",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.lv.in",
+      "en",
+      "705184e8edd4949c59782d44cb7a836a0ef1dad78c01696225549efb5a0d31e1",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.lv.name",
+      "en",
+      "ad5242ac3bd76f5a3572a425671e2f4a173615482b25308ef108f9ca5e6ff99c",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.mt.in",
+      "en",
+      "30ce14e58d43a2406fab027740104d98b8ccc568be664c05b03da8f181d98f42",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.mt.name",
+      "en",
+      "955287b776c3834d347910693575b2a22a0c8248ee61a86289c01284ec2f4aa6",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
     ],
     [
       "message",
@@ -6943,6 +7283,26 @@
     ],
     [
       "message",
+      "destinations.pt.in",
+      "en",
+      "7fbce98799676c8a8fdf4058b71a7471218994eff568bb692307ef19edb3a112",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.pt.name",
+      "en",
+      "fa0c9fefdaed5b9c1365e3e43271084f9de3fe7eb9fdba44bb2d729a3d9f3963",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
       "destinations.ro.name",
       "en",
       "b340a64b4965d1ed08a25dde177fccb8d0c17eb546adea68d0b4ff246d9b37ac",
@@ -6950,6 +7310,66 @@
       "approved",
       "import",
       "2026-09-09"
+    ],
+    [
+      "message",
+      "destinations.se.in",
+      "en",
+      "093f939daa57e2ef3aaf79945d3471ef0f083ec557425fbc0a2491782af75511",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.se.name",
+      "en",
+      "4dc35ee027887ad6fb6be05b0d2e4e5b91163a7357a200828921bd093ac4987b",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.si.in",
+      "en",
+      "75cd5477a2f0c2531851b83f204dada7e1d7beef1dd9b252651dcec83dc168aa",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.si.name",
+      "en",
+      "96b81a84ea08292718144741edcd4d5e147acea451ad6768af7d813aa580143f",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.sk.in",
+      "en",
+      "5727ee1ffe1f38116b60b74a8be282e927d7adb804eab533e86c7e9d88ff78cb",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinations.sk.name",
+      "en",
+      "44e63fe18e9c8ec4e1bd518e28a22e26a42d395401e6a29bf76fea9e01d2a004",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
     ],
     [
       "message",
@@ -6970,6 +7390,16 @@
       "approved",
       "import",
       "2026-10-31"
+    ],
+    [
+      "message",
+      "destinations.state.waitingList",
+      "en",
+      "447bf022f4e0ccbabaad0d1b6274134b6cc593c4a45a3022560c2305423ea721",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
     ],
     [
       "message",
@@ -7033,6 +7463,16 @@
     ],
     [
       "message",
+      "destinationsHub.region.centralEasternEurope",
+      "en",
+      "cf5a86956c230e097e1c1e8f2149d2d30c404bc9674b3d9684944cf66667e0bb",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
       "destinationsHub.region.centralEurope",
       "en",
       "1c4e7f621cf166dac2045287b66fe46c26e6a0a41637fdadf2fa0b31cb000e4f",
@@ -7043,6 +7483,16 @@
     ],
     [
       "message",
+      "destinationsHub.region.northernEurope",
+      "en",
+      "45a84290b27b79e04d1a624f7db16b8af0e7d59e25228becba5b0abb9ff7d8f6",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
       "destinationsHub.region.southEasternEurope",
       "en",
       "875ab21218d03377db183e63261e452ba3b33d08113854e36b062b415e9836f0",
@@ -7050,6 +7500,26 @@
       "approved",
       "import",
       "2026-09-16"
+    ],
+    [
+      "message",
+      "destinationsHub.region.southernEurope",
+      "en",
+      "04ee4d1504eefe4a55c50a6c4cb4e794fe369fc099485088c7e6616918311e00",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
+    ],
+    [
+      "message",
+      "destinationsHub.region.westernEurope",
+      "en",
+      "2ece1084977625c30331140a4e526f8c30a5d0c7772d8593df1ad68127cc634d",
+      null,
+      "approved",
+      "import",
+      "2026-12-11"
     ],
     [
       "message",
