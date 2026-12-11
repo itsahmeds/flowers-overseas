@@ -39,7 +39,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: red test first, `tests/e2e/product-font-swap.spec.ts` (Fraunces held at the network, tall viewport, from first paint, sources in `[data-fo-pdp-buy]`, exactly 0). Next: its red CI run on main's code, then the chip's fixed lines and the price line's own line.
 
 ## Result
 
