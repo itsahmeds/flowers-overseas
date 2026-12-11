@@ -129,6 +129,11 @@ CI is a real pixel change; read the diff in the artifact and find out which one.
    `--space-4` changed" is.
    If an image shows something that looks wrong, **stop**. That is a finding for the task that owns
    the page, not a baseline to accept.
+   A missing photograph should no longer reach this step: `tests/support/settle-images.ts` throws
+   when any image it settles failed to load (TASK-646; run 48651115687 had saved
+   `country-shop-desktop.png` with five product photographs missing), so that test writes no PNG
+   and its line in the step log names the failed URLs. Re-run the workflow; do not commit the
+   rest of the set around the gap without saying so in the PR.
 6. Copy them in, **copy the manifest in with them**, and prove they are the runner's bytes:
 
    ```sh
@@ -209,6 +214,12 @@ Four questions, in order. Any "no" is a change request.
   the failed job; `test-results/**/-diff.png` shows where. Decide whether the change is intended
   (refresh, §2) or a regression (fix the page — do **not** refresh).
 - **Red on `darwin` only, green on CI** — §1.1: nothing is broken; your local set is stale.
+- **`settleImages: N image(s) failed to load …`** — the page asked for photographs and the
+  browser got none back: a 404 or a refused or dropped request to the media origin
+  (`media.flowersoverseas.com`). No screenshot was taken, so no pixel comparison and no refresh
+  happened. Open one of the listed URLs: a 200 now means the network failed on the runner, so
+  re-fire the run; a 404 means the object or the page's URL for it is wrong, which is a finding for
+  the task that owns the media, never a baseline to accept.
 - **`Timeout 5000ms exceeded` … `generating new stable screenshot expectation`** — the runner
   could not take two identical screenshots inside the expect timeout, so no baseline was written.
   It is a *speed* symptom, not an instability one, on a long document: `/dev/components` is

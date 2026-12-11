@@ -34,7 +34,7 @@
  *    the request is a fact rather than an intersection heuristic;
  *  - wait for each of those images to reach a terminal state, then `decode()`, so the pixels are
  *    ready to paint rather than merely downloaded;
- *  - throw, naming the URLs, if any of them is still in flight at the deadline.
+ *  - throw, naming the URLs, if any of them failed to load or is still in flight at the deadline.
  *
  * Page mode (no selector) is kept for the specs that photograph a whole `main`, and there the
  * rule is narrower on purpose: it waits only for images that have **started** (`currentSrc` set)
@@ -44,18 +44,27 @@
  * in the picture is loaded (TASK-574: `country-shop-mobile` and the payment states were shot with
  * blurred or empty boxes while page mode left their lower images unrequested).
  *
- * ## The three states, and only one of them is this helper's to report
+ * ## The three states, and two of them throw
  *
  *  - **Loaded.** Terminal, and the state a screenshot wants.
- *  - **Failed.** A 404, a blocked request, a byte-less fixture asset: also terminal, and the
- *    helper returns on it deliberately — the screenshot then shows exactly what a buyer would
- *    see, the comparison goes red, and the failure names the baseline. **A genuinely missing
- *    image must keep failing red**; masking one here would be the worse bug, and it is the
- *    property `/review 94` passed this file on.
+ *  - **Failed.** A 404, a blocked request, a dropped connection to the media origin: terminal, and
+ *    it **throws**, naming every failed URL (TASK-646). Until then the helper returned on it, on
+ *    the theory that the comparison would go red and name the baseline. That held for a
+ *    comparison and failed for a refresh: `visual-baselines.yml` writes whatever is on screen, and
+ *    run 48651115687 saved `country-shop-desktop.png` with five product photographs missing
+ *    (TASK-640 refused it). Throwing keeps a genuinely missing image red, which is the property
+ *    `/review 94` passed this file on, and adds what the comparison could not say: that the
+ *    network or the media origin is to blame, not the page's pixels. An image is "failed" when it
+ *    is complete with no pixels (`naturalWidth === 0`) and `decode()` rejects; an `<img>` with no
+ *    source at all requested nothing and is not counted. A spec that wants broken images on
+ *    screen (`product-gallery-unloaded`'s blocked case) does not call this helper.
  *  - **In flight.** Started and not finished when the budget runs out. Screenshotting here
  *    produces a picture of a page that does not exist for longer than a second, compared against
  *    a baseline of the page that does — a diff whose cause is invisible in the report. This one
- *    throws.
+ *    throws too.
+ *
+ * Both are reported in one error, failures first, so a run that lost some photographs and was
+ * still waiting on others says so once.
  *
  * ## Why 20 s
  *
@@ -85,7 +94,7 @@ export async function settleImages(
   selector?: string,
   timeout = SETTLE_MS,
 ): Promise<void> {
-  const inFlight = await page.evaluate(
+  const { failed, inFlight } = await page.evaluate(
     async ({
       budget,
       target,
@@ -153,25 +162,53 @@ export async function settleImages(
         }),
       ]);
 
+      const url = (image: HTMLImageElement): string =>
+        image.currentSrc || image.src;
+
       // Decode what arrived, so the pixels are ready to paint rather than merely downloaded. A
-      // failed image rejects here; that is the terminal-failure case and is the baseline's to
-      // report, not this helper's.
+      // failed image rejects here. `decode()` also rejects when a source is swapped mid-decode,
+      // so a rejection counts as a failure only on an image that is complete with no pixels; one
+      // with no source requested nothing and is not a missing photograph.
+      const failures: string[] = [];
       await Promise.all(
         images
           .filter((image) => image.complete)
-          .map(async (image) => await image.decode().catch(() => undefined)),
+          .map(async (image) => {
+            try {
+              await image.decode();
+            } catch {
+              if (
+                image.complete &&
+                image.naturalWidth === 0 &&
+                url(image) !== ""
+              ) {
+                failures.push(url(image));
+              }
+            }
+          }),
       );
 
-      return images
-        .filter((image) => !image.complete)
-        .map((image) => image.currentSrc || image.src);
+      return {
+        failed: failures,
+        inFlight: images.filter((image) => !image.complete).map(url),
+      };
     },
     { budget: timeout, target: selector },
   );
 
-  if (inFlight.length > 0) {
-    throw new Error(
-      `settleImages: ${String(inFlight.length)} image(s) were still loading after ${String(timeout)} ms${selector === undefined ? "" : ` in \`${selector}\``}, so a screenshot now would compare a page that never existed against the baseline. Still in flight:\n  ${inFlight.slice(0, 10).join("\n  ")}`,
+  const where = selector === undefined ? "" : ` in \`${selector}\``;
+  const reasons: string[] = [];
+  if (failed.length > 0) {
+    reasons.push(
+      `${String(failed.length)} image(s) failed to load${where}, so a screenshot now would show broken photographs: a refresh would save them as the baseline, and a comparison would blame the page for what the network or the media origin did. Failed:\n  ${failed.join("\n  ")}`,
     );
+  }
+  if (inFlight.length > 0) {
+    reasons.push(
+      `${String(inFlight.length)} image(s) were still loading after ${String(timeout)} ms${where}, so a screenshot now would compare a page that never existed against the baseline. Still in flight:\n  ${inFlight.slice(0, 10).join("\n  ")}`,
+    );
+  }
+  if (reasons.length > 0) {
+    throw new Error(`settleImages: ${reasons.join("\n")}`);
   }
 }

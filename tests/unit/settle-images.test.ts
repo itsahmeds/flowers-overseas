@@ -183,6 +183,15 @@ describe("settleImages", () => {
     await expect(settleImages(page, "main", 50)).resolves.toBeUndefined();
   });
 
+  it("does not count a loaded image whose decode() rejected (a source swapped mid-decode) as failed", async () => {
+    const swapped = new FakeImage(`${MEDIA}/swapped/768.avif`, "loaded");
+    swapped.decode = async (): Promise<void> => {
+      throw new Error("EncodingError: source changed");
+    };
+    install([swapped]);
+    await expect(settleImages(page, "main", 50)).resolves.toBeUndefined();
+  });
+
   it("throws when the selector matches nothing", async () => {
     install([]);
     await expect(settleImages(page, "#absent", 50)).rejects.toThrow(
