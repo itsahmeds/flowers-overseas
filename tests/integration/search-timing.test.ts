@@ -10,8 +10,19 @@
  * no database: the engine runs on the static catalogue providers (AC-31).
  *
  * The p95 is over three measured passes after one untimed pass (the index warm, the JIT warm), so
- * one scheduler hiccup cannot decide it; the build is timed on a fresh source (an empty memo) after
- * one untimed build, and the median of three builds is the number asserted.
+ * one scheduler hiccup cannot decide it.
+ *
+ * The build (TASK-656): seven builds, each on a fresh source (an empty memo), after one untimed
+ * build, and the fastest of the seven is the number asserted against 300 ms. A build's work is the
+ * same every time (the same committed catalogue, a fresh source, the same document count, checked
+ * below), so what varies between builds is the runner, not the code: other test files and the
+ * Postgres service share its four cores, and its host is shared. That noise only ever adds time.
+ * The median of three let it decide: runs 48706708002 [308.43, 286.40, 333.94] and 48709592718
+ * [312.18, 321.76, 276.26] went red with a build that had run inside 300 ms in the same run, while
+ * green runs on a quieter runner measure 140 to 200 ms. A slowdown in the code is in every build, so
+ * it moves the fastest build by its full size and still goes red (the self-review's mutation, a
+ * busy wait inside `buildIndex`). What the fastest build does not see is a slowdown that hits only
+ * some builds of the same input; the build has no such path (no I/O, no cache across sources).
  */
 import { readFileSync } from "node:fs";
 import { availableParallelism, loadavg } from "node:os";
@@ -35,7 +46,10 @@ const SEARCH_P95_BUDGET_MS = 50;
 const INDEX_BUILD_BUDGET_MS = 300;
 const QUERIES_PER_LOCALE = 50;
 const MEASURED_PASSES = 3;
-const BUILDS = 3;
+/** Timed builds after one untimed one; the fastest is asserted (see the file's comment). */
+const BUILDS = 7;
+/** The build case's own budget: every build, the untimed one too, at four times its budget. */
+const INDEX_BUILDS_TIMEOUT_MS = 4 * (1 + BUILDS) * INDEX_BUILD_BUDGET_MS;
 /**
  * The p95 case's own budget (TASK-641). It times 600 searches one after another, so its wall time
  * is their sum, not their p95: 3.3 to 5 s on the shared CI runner with the p95 near 20 ms, and
@@ -128,18 +142,29 @@ describe("search timing on the committed fixture set (AC-28, T-28)", () => {
     },
   );
 
-  it("builds the index in at most 300 ms, printed with the load average", async () => {
-    await buildIndex(catalogSearchSource());
-    const builds: number[] = [];
-    for (let run = 0; run < BUILDS; run += 1) {
-      const started = performance.now();
-      await buildIndex(catalogSearchSource());
-      builds.push(performance.now() - started);
-    }
-    const built = median(builds);
-    console.info(
-      `search index build median ${built.toFixed(2)} ms of [${builds.map((ms) => ms.toFixed(2)).join(", ")}] (budget ${INDEX_BUILD_BUDGET_MS} ms); ${loadLine()}`,
-    );
-    expect(built).toBeLessThanOrEqual(INDEX_BUILD_BUDGET_MS);
-  });
+  it(
+    "builds the index in at most 300 ms (the fastest of seven builds), printed with the load average",
+    { timeout: INDEX_BUILDS_TIMEOUT_MS },
+    async () => {
+      const untimed = await buildIndex(catalogSearchSource());
+      const builds: number[] = [];
+      const documents: number[] = [];
+      for (let run = 0; run < BUILDS; run += 1) {
+        const started = performance.now();
+        const index = await buildIndex(catalogSearchSource());
+        builds.push(performance.now() - started);
+        documents.push(index.documents);
+      }
+      const fastest = Math.min(...builds);
+      console.info(
+        `search index build fastest ${fastest.toFixed(2)} ms, median ${median(builds).toFixed(2)} ms of [${builds.map((ms) => ms.toFixed(2)).join(", ")}] (budget ${INDEX_BUILD_BUDGET_MS} ms); ${loadLine()}`,
+      );
+      // Every timed build did the whole build: the committed catalogue, every document, each time.
+      expect(untimed.documents).toBeGreaterThan(0);
+      expect(documents).toEqual(
+        Array.from({ length: BUILDS }, () => untimed.documents),
+      );
+      expect(fastest).toBeLessThanOrEqual(INDEX_BUILD_BUDGET_MS);
+    },
+  );
 });
