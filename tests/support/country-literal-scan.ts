@@ -89,6 +89,22 @@ export const NON_DESTINATION_USES: readonly {
       "dated-occasion rows: each row's own country (data), read through `occasionDates()` for every country alike",
   },
   {
+    // Spec 051 made GR and GB destinations; this file names them as the business's legal facts.
+    path: /^src\/config\/company\.ts$/u,
+    reason:
+      "the company's own legal facts: Greece's VAT prefix `EL` and the UK GDPR Art. 27 representative's country, never a destination",
+  },
+  {
+    path: /^src\/config\/locales\.data\.ts$/u,
+    reason:
+      "a locale's language name (`English (United Kingdom)`): a language variant the reader chose, not a destination",
+  },
+  {
+    path: /^src\/modules\/checkout\/mode\.ts$/u,
+    reason:
+      "`legalRegimeFor()`: the buyer's country of residence picks UK or EU consumer law (spec 041 §2), the payer's country, not the destination",
+  },
+  {
     path: /^src\/config\/florists\.ts$/u,
     reason:
       "the founder's authored payout example row (§13 Q7: product, size, country, amount); its schema takes any registry code",

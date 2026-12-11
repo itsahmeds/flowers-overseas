@@ -22,8 +22,8 @@
  * data" proof, and the reason this function lives in `modules/geo` rather than in each caller.
  *
  * **The hub's grouping is registry data.** `countries.ts` carries each destination's `region`
- * (the founder's 2026-09-15 ruling (b): Central Europe · Western and Southern Europe ·
- * South-eastern Europe), and the order **inside** a group is `collator(locale)` over the
+ * (spec 051 §2.6: Western · Northern · Southern · Central and Eastern Europe, which replaced the
+ * founder's three groups of 2026-09-15 (b)), and the order **inside** a group is `collator(locale)` over the
  * translated names, so Polish sorts its own way (§7). A region whose destinations all lack a page
  * in this locale renders **nothing** — not a heading, not an empty grid — and a locale where no
  * destination has a page renders the whole-page empty state instead of three empty headings

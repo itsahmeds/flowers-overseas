@@ -7,5 +7,7 @@
 export const REGISTRY_DATA: readonly RegExp[] = [
   /^src\/config\/catalogue\/[^/]+\.data\.ts$/u,
   /^src\/config\/countries[^/]*\.ts$/u,
+  // Spec 051 AC-2 names it among the data files: each destination's currency and IANA zone.
+  /^src\/config\/destination-facts\.data\.ts$/u,
   /\.generated\.tsx?$|(?:^|\/)generated\//u,
 ];
