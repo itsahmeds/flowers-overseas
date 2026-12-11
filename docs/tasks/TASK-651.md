@@ -37,7 +37,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-11: re-proved CI-1 on main 09a9d1e33 (the scope list had no `scripts`, `seed`, `db`, `content`, `messages`, `public`, `types`, root `*.ts` or `tsconfig.json`); six tests in `tests/unit/ci-workflow.test.ts` red (3 failed), path list widened to the whole read build context, green. Next: gates, PR, CI.
 
 ## Result
 

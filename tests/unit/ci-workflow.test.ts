@@ -2456,3 +2456,142 @@ function shellArgv(shell: string | undefined, script: string): string[] {
       throw new Error(`unknown shell ${shell}`);
   }
 }
+
+// TASK-651 (sweep finding CI-1, found by TASK-647 on PR 873): the `container` job builds the
+// image only when its scope step sees a changed path, so the list must hold every input of
+// `docker build` and of the `pnpm build` it runs. Before this task it held the env modules and the
+// health route but not `scripts/`, although `pnpm build` is `node scripts/build.ts`: a pull request
+// touching only the build steps passed `container` with the image step skipped (BUILD-5).
+describe("container job rebuild scope (TASK-651, CI-1)", () => {
+  const scope =
+    ci.jobs["container"]?.steps.find((step) => step.id === "scope")?.run ?? "";
+  const paths = (/^\s*paths="([^"]*)"$/mu.exec(scope)?.[1] ?? "")
+    .split(/\s+/u)
+    .filter((path) => path !== "");
+  const covered = (file: string): boolean =>
+    paths.some((path) => file === path || file.startsWith(`${path}/`));
+  const tracked = execFileSync("git", ["ls-files"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter((file) => file !== "");
+
+  /**
+   * Top-level entries of the build context that neither the Dockerfile nor `pnpm build` reads:
+   * tooling for lint, format, commits, tests' coverage, Lighthouse, Renovate and the Vercel
+   * fallback, and prose. None is TypeScript (`next build` type-checks every `**\/*.ts` the
+   * context holds, through `tsconfig.json#include`), and none is named by a `COPY`.
+   */
+  const NOT_READ_BY_THE_BUILD = [
+    ".gitattributes",
+    ".gitignore",
+    ".gitleaks.toml",
+    ".husky",
+    ".node-version",
+    ".nvmrc",
+    ".prettierignore",
+    "LICENSE",
+    "README.md",
+    "commitlint.config.mjs",
+    "eslint",
+    "eslint.config.mjs",
+    "lighthouserc.json",
+    "lint-staged.config.mjs",
+    "prettier.config.mjs",
+    "renovate.json",
+    "stylelint.config.mjs",
+    "tsconfig.fixtures.json",
+    "tsconfig.lint-fixtures.json",
+    "vercel.json",
+    "vitest.coverage.json",
+  ];
+
+  /** `.dockerignore` semantics for a root-level name: the last matching rule wins, `!` re-includes. */
+  const dockerignored = (name: string): boolean => {
+    let ignored = false;
+    for (const line of read(".dockerignore").split("\n")) {
+      const rule = line.trim();
+      if (rule === "" || rule.startsWith("#")) continue;
+      const negated = rule.startsWith("!");
+      const pattern = (negated ? rule.slice(1) : rule)
+        .replace(/[.+^${}()|[\]\\]/gu, "\\$&")
+        .replace(/\*/gu, "[^/]*")
+        .replace(/\?/gu, "[^/]");
+      if (new RegExp(`^${pattern}$`, "u").test(name)) ignored = !negated;
+    }
+    return ignored;
+  };
+
+  /** Every relative module `file` imports, followed to the end, as repository paths. */
+  const importClosure = (entry: string): string[] => {
+    const seen = new Set<string>();
+    const queue = [entry];
+    while (queue.length > 0) {
+      const file = queue.pop() ?? "";
+      if (seen.has(file)) continue;
+      seen.add(file);
+      const source = read(file);
+      for (const match of source.matchAll(
+        /(?:from|import)\s*\(?\s*"(\.{1,2}\/[^"]+)"/gu,
+      )) {
+        const target = join(file, "..", match[1] ?? "");
+        if (existsSync(resolve(repoRoot, target))) queue.push(target);
+      }
+    }
+    return [...seen];
+  };
+
+  it("reads the path list from the scope step", () => {
+    expect(paths.length).toBeGreaterThan(0);
+  });
+
+  it("rebuilds the image when a build script changes: `scripts/` and all `pnpm build` imports", () => {
+    expect(JSON.parse(read("package.json")).scripts.build).toBe(
+      "node scripts/build.ts",
+    );
+    expect(covered("scripts/build.ts")).toBe(true);
+    const chain = importClosure("scripts/build.ts");
+    expect(chain).toContain("scripts/existence-manifest.ts");
+    expect(chain.filter((file) => !covered(file))).toEqual([]);
+  });
+
+  it("rebuilds the image when a file the Dockerfile copies by name changes", () => {
+    const named = [...read("Dockerfile").matchAll(/^COPY (?!--from)(.+)$/gmu)]
+      .flatMap((match) => (match[1] ?? "").trim().split(/\s+/u).slice(0, -1))
+      .filter((source) => source !== "." && !source.includes("*"));
+    expect(named).toContain("scripts/db-migrate.ts");
+    expect(named).toContain("db/migrations");
+    expect(named.filter((source) => !covered(source))).toEqual([]);
+  });
+
+  it("rebuilds the image when the workflow itself changes", () => {
+    expect(covered(".github/workflows/ci.yml")).toBe(true);
+  });
+
+  it("puts every top-level entry of the build context on the list or names it as unread", () => {
+    const topLevel = [
+      ...new Set(tracked.map((file) => file.split("/")[0] ?? "")),
+    ];
+    const inContext = topLevel.filter((name) => !dockerignored(name));
+    expect(inContext).toContain("scripts");
+    expect(
+      inContext.filter(
+        (name) => !covered(name) && !NOT_READ_BY_THE_BUILD.includes(name),
+      ),
+    ).toEqual([]);
+  });
+
+  it("names no entry as unread that the build reads", () => {
+    for (const name of NOT_READ_BY_THE_BUILD) {
+      expect(dockerignored(name), name).toBe(false);
+      expect(covered(name), name).toBe(false);
+      const typescript = tracked.filter(
+        (file) =>
+          (file === name || file.startsWith(`${name}/`)) &&
+          /\.(?:ts|tsx|mts)$/u.test(file),
+      );
+      expect(typescript, name).toEqual([]);
+    }
+  });
+});
