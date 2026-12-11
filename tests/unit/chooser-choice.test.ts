@@ -470,25 +470,28 @@ describe("chooserPageView(): what the page draws (AC-77)", () => {
         region.countries.map((country) => country.href),
       ]),
     ).toEqual([
+      // Spec 051 §2.6's four regions; a region with no shop country (Northern Europe) is absent.
       [
-        "destinationsHub.region.centralEurope",
+        "destinationsHub.region.westernEurope",
         [
           "/en/choose-country/de/product/vistula-red",
+          "/en/choose-country/fr/product/vistula-red",
           "/en/choose-country/nl/product/vistula-red",
-          "/en/choose-country/pl/product/vistula-red",
         ],
       ],
       [
-        "destinationsHub.region.westernSouthernEurope",
+        "destinationsHub.region.southernEurope",
         [
-          "/en/choose-country/fr/product/vistula-red",
           "/en/choose-country/it/product/vistula-red",
           "/en/choose-country/es/product/vistula-red",
         ],
       ],
       [
-        "destinationsHub.region.southEasternEurope",
-        ["/en/choose-country/ro/product/vistula-red"],
+        "destinationsHub.region.centralEasternEurope",
+        [
+          "/en/choose-country/pl/product/vistula-red",
+          "/en/choose-country/ro/product/vistula-red",
+        ],
       ],
     ]);
   });

@@ -33,7 +33,6 @@ import {
   anyDeliveryDatesOpen,
   countriesInRegion,
   deliveryDatesOpen,
-  destinationStateKey,
   hasCompleteOperations,
   regionHeadingKey,
   isCorridorPagePublished,
@@ -42,15 +41,91 @@ import {
   toCountryRow,
 } from "../../src/config/countries.ts";
 import { launchLocales } from "../../src/config/locales.ts";
+import { destinationStateKey } from "../../src/modules/geo/destination-state.ts";
 import { withActivePartnersProvider } from "../../src/modules/geo/partners.ts";
 
 /** Spec 004 §13 Q12 / `plan/13` A7, in the canvas's grid order. */
 const CANVAS_DESTINATIONS = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"] as const;
 
+/** Spec 051 AC-1: the 21 new destinations, in the spec's order. */
+const SPEC_051_DESTINATIONS = [
+  "AT",
+  "BE",
+  "BG",
+  "HR",
+  "CY",
+  "CZ",
+  "DK",
+  "EE",
+  "FI",
+  "GR",
+  "HU",
+  "IE",
+  "LV",
+  "LT",
+  "LU",
+  "MT",
+  "PT",
+  "SK",
+  "SI",
+  "SE",
+  "GB",
+] as const;
+
+/** Spec 051 Appendix C's slugs, transcribed: binding data (AC-1). */
+const APPENDIX_C_SLUGS: Readonly<
+  Record<string, Readonly<Record<string, string>>>
+> = {
+  AT: { en: "austria", "en-gb": "austria", de: "oesterreich", pl: "austria" },
+  BE: { en: "belgium", "en-gb": "belgium", de: "belgien", pl: "belgia" },
+  BG: { en: "bulgaria", "en-gb": "bulgaria", de: "bulgarien", pl: "bulgaria" },
+  HR: { en: "croatia", "en-gb": "croatia", de: "kroatien", pl: "chorwacja" },
+  CY: { en: "cyprus", "en-gb": "cyprus", de: "zypern", pl: "cypr" },
+  CZ: {
+    en: "czech-republic",
+    "en-gb": "czech-republic",
+    de: "tschechien",
+    pl: "czechy",
+  },
+  DK: { en: "denmark", "en-gb": "denmark", de: "daenemark", pl: "dania" },
+  EE: { en: "estonia", "en-gb": "estonia", de: "estland", pl: "estonia" },
+  FI: { en: "finland", "en-gb": "finland", de: "finnland", pl: "finlandia" },
+  GR: { en: "greece", "en-gb": "greece", de: "griechenland", pl: "grecja" },
+  HU: { en: "hungary", "en-gb": "hungary", de: "ungarn", pl: "wegry" },
+  IE: { en: "ireland", "en-gb": "ireland", de: "irland", pl: "irlandia" },
+  LV: { en: "latvia", "en-gb": "latvia", de: "lettland", pl: "lotwa" },
+  LT: { en: "lithuania", "en-gb": "lithuania", de: "litauen", pl: "litwa" },
+  LU: {
+    en: "luxembourg",
+    "en-gb": "luxembourg",
+    de: "luxemburg",
+    pl: "luksemburg",
+  },
+  MT: { en: "malta", "en-gb": "malta", de: "malta", pl: "malta" },
+  PT: { en: "portugal", "en-gb": "portugal", de: "portugal", pl: "portugalia" },
+  SK: { en: "slovakia", "en-gb": "slovakia", de: "slowakei", pl: "slowacja" },
+  SI: { en: "slovenia", "en-gb": "slovenia", de: "slowenien", pl: "slowenia" },
+  SE: { en: "sweden", "en-gb": "sweden", de: "schweden", pl: "szwecja" },
+  GB: {
+    en: "united-kingdom",
+    "en-gb": "united-kingdom",
+    de: "grossbritannien",
+    pl: "wielka-brytania",
+  },
+};
+
+/** Spec 051 §2.6, transcribed (AC-1). */
+const SECTION_2_6_REGIONS: Readonly<Record<string, readonly string[]>> = {
+  westernEurope: ["AT", "BE", "FR", "DE", "LU", "NL"],
+  northernEurope: ["DK", "EE", "FI", "IE", "LV", "LT", "SE", "GB"],
+  southernEurope: ["CY", "HR", "GR", "IT", "MT", "PT", "SI", "ES"],
+  centralEasternEurope: ["BG", "CZ", "HU", "PL", "RO", "SK"],
+};
+
 const valid = {
   iso2: "PT",
   status: "demo",
-  region: "westernSouthernEurope",
+  region: "southernEurope",
   nameKey: "destinations.pt.name",
   inKey: "destinations.pt.in",
   slugs: Object.fromEntries(launchLocales.map((code) => [code, "portugal"])),
@@ -60,8 +135,14 @@ const valid = {
 };
 
 describe("src/config/countries.ts", () => {
-  it("holds the seven Phase 0 destinations in the canvas's grid order", () => {
-    expect([...COUNTRY_CODES]).toEqual([...CANVAS_DESTINATIONS]);
+  it("holds the seven Phase 0 destinations and spec 051's 21, 28 in all (AC-1)", () => {
+    expect([...COUNTRY_CODES]).toEqual([
+      ...CANVAS_DESTINATIONS,
+      ...SPEC_051_DESTINATIONS,
+    ]);
+    expect(COUNTRIES).toHaveLength(28);
+    // The committed registry is the one the schema parses (refinements included).
+    expect(CountryRegistrySchema.safeParse(COUNTRIES).success).toBe(true);
   });
 
   it("delivers to Poland and treats the other six as guide + not-delivering", () => {
@@ -71,12 +152,53 @@ describe("src/config/countries.ts", () => {
     }
   });
 
+  it("adds each of the 21 as a demo destination with no cities, no operations and an unpublished guide (AC-1)", () => {
+    for (const iso2 of SPEC_051_DESTINATIONS) {
+      const country = countryConfig(iso2);
+      expect(country.status, iso2).toBe("demo");
+      expect(country.citiesKey, iso2).toBeUndefined();
+      expect(country.operations, iso2).toBeUndefined();
+      expect(country.guidePublished, iso2).toBe(false);
+      expect(country.corridorPagePublished, iso2).toBe(false);
+      expect(country.sortWeight, iso2).toBe(0);
+      expect(country.nameKey, iso2).toBe(
+        `destinations.${iso2.toLowerCase()}.name`,
+      );
+      expect(country.inKey, iso2).toBe(`destinations.${iso2.toLowerCase()}.in`);
+    }
+  });
+
+  it("gives each of the 21 exactly Appendix C's four slugs (AC-1)", () => {
+    for (const iso2 of SPEC_051_DESTINATIONS) {
+      expect(countryConfig(iso2).slugs, iso2).toStrictEqual(
+        APPENDIX_C_SLUGS[iso2],
+      );
+    }
+  });
+
+  it("refuses a registry where two destinations share a Polish slug (AC-1)", () => {
+    const twins = COUNTRIES.map((country) =>
+      country.iso2 === "SK"
+        ? { ...country, slugs: { ...country.slugs, pl: "slowenia" } }
+        : country,
+    );
+    const result = CountryRegistrySchema.safeParse(twins);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map((issue) => issue.message)).toStrictEqual([
+        "slug `slowenia` is already used by `SK` in locale `pl`",
+      ]);
+    }
+  });
+
   it("restates spec 002 §5.1's `country.status` enum verbatim", () => {
     expect([...countryStatuses]).toEqual(["demo", "live", "disabled"]);
   });
 
-  it("publishes every guide and every corridor page (spec 007 AC-7, AC-20)", () => {
-    for (const country of COUNTRIES) {
+  it("publishes every guide and every corridor page of the seven (spec 007 AC-7, AC-20)", () => {
+    for (const country of COUNTRIES.filter((c) =>
+      (CANVAS_DESTINATIONS as readonly string[]).includes(c.iso2),
+    )) {
       // TASK-091 flipped `guidePublished` on all seven: the `en` and `en-gb` guides are authored
       // and parsed, and this flag *is* `plan/02` §5.1's existence rule, so the corridor URLs
       // exist because of it (spec 007 AC-5, AC-7).
@@ -88,27 +210,32 @@ describe("src/config/countries.ts", () => {
     }
   });
 
-  it("groups every destination into one of the hub's three regions (spec 007 §5.3)", () => {
-    // The founder's 2026-09-15 ruling (b), in the hub's own order.
-    expect(countriesInRegion("centralEurope").map((c) => c.iso2)).toEqual([
-      "PL",
-      "DE",
-      "NL",
+  it("groups every destination into spec 051 §2.6's four regions, in that order (AC-1)", () => {
+    expect([...countryRegions]).toEqual([
+      "westernEurope",
+      "northernEurope",
+      "southernEurope",
+      "centralEasternEurope",
     ]);
-    expect(
-      countriesInRegion("westernSouthernEurope").map((c) => c.iso2),
-    ).toEqual(["FR", "ES", "IT"]);
-    expect(countriesInRegion("southEasternEurope").map((c) => c.iso2)).toEqual([
-      "RO",
-    ]);
+    for (const region of countryRegions) {
+      expect(
+        countriesInRegion(region)
+          .map((c) => c.iso2)
+          .sort(),
+        region,
+      ).toEqual([...(SECTION_2_6_REGIONS[region] ?? [])].sort());
+    }
     // Every destination is in exactly one group: the hub can neither drop nor double-count one.
     expect(
       countryRegions.flatMap((region) => countriesInRegion(region)).length,
     ).toBe(COUNTRIES.length);
     // The heading is a message key, never a literal (§7).
-    expect(regionHeadingKey("centralEurope")).toBe(
-      "destinationsHub.region.centralEurope",
-    );
+    expect(countryRegions.map(regionHeadingKey)).toEqual([
+      "destinationsHub.region.westernEurope",
+      "destinationsHub.region.northernEurope",
+      "destinationsHub.region.southernEurope",
+      "destinationsHub.region.centralEasternEurope",
+    ]);
   });
 
   it("refuses a destination with no region, or with a region the hub does not draw", () => {
@@ -153,8 +280,12 @@ describe("src/config/countries.ts", () => {
     expect(countryConfig("PL").status).toBe("live");
     expect(deliveryDatesOpen("PL")).toBe(false);
     for (const country of COUNTRIES) {
+      // Spec 051 A-orchestrator-2026-12-11a item 1: a destination with no pricing record says
+      // "Waiting list open"; the priced seven keep "Ordering opens soon".
       expect(destinationStateKey(country), country.iso2).toBe(
-        "destinations.state.guideNotDelivering",
+        (SPEC_051_DESTINATIONS as readonly string[]).includes(country.iso2)
+          ? "destinations.state.waitingList"
+          : "destinations.state.guideNotDelivering",
       );
     }
     // The day a florist is signed, the same predicate opens Poland's dates and its claim.
