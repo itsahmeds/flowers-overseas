@@ -40,6 +40,7 @@ import { TextLink } from "../../ui/index.ts";
 import type { CorridorOccasionView, CorridorView } from "../corridor.ts";
 
 import { CorridorRouteLine } from "./CorridorRouteLine.tsx";
+import { CORRIDOR_WAITLIST_ANCHOR } from "./CorridorWaitlist.tsx";
 import { localeCode, registryLabel } from "./labels.ts";
 
 /** How many of the calendar's rows the first screen shows (A11 (b)). */
@@ -66,6 +67,18 @@ export function CorridorFirstScreen({
   const dates: readonly CorridorOccasionView[] =
     view.occasions?.slice(0, FIRST_SCREEN_DATES) ?? [];
   const code = localeCode(view.locale);
+  const stateLine = (
+    <p
+      className="text-ink-muted m-0 inline-flex items-center gap-[8px] text-sm"
+      data-fo-corridor-state-line
+    >
+      <span
+        aria-hidden="true"
+        className={`size-[8px] flex-none rounded-full ${live ? "bg-success" : "bg-ink-subtle"}`}
+      />
+      {registryLabel(t, view.stateKey)}
+    </p>
+  );
 
   return (
     <div
@@ -74,16 +87,30 @@ export function CorridorFirstScreen({
     >
       <div className="grid min-w-0 justify-items-start gap-[12px] md:col-span-6 md:row-start-1 md:gap-[20px]">
         <h1 className="display text-display-fluid m-0">{view.h1}</h1>
-        <p
-          className="text-ink-muted m-0 inline-flex items-center gap-[8px] text-sm"
-          data-fo-corridor-state-line
-        >
-          <span
-            aria-hidden="true"
-            className={`size-[8px] flex-none rounded-full ${live ? "bg-success" : "bg-ink-subtle"}`}
-          />
-          {registryLabel(t, view.stateKey)}
-        </p>
+        {view.waitlist === undefined ? (
+          stateLine
+        ) : (
+          // Spec 051 §2.4 (TASK-663): the jump link to the waiting list sits beside the state line
+          // after a middle dot from `md` up, and on its own line under it on a phone (a 44 px
+          // target; beside it would wrap at 390). Directly under the `<h1>`, so inside the first
+          // viewport at 1440 × 900 and 390 × 844 by construction.
+          <div
+            className="grid justify-items-start md:flex md:flex-wrap md:items-center md:gap-x-[18px]"
+            data-fo-corridor-state
+          >
+            {stateLine}
+            <span aria-hidden="true" className="text-ink-subtle max-md:hidden">
+              {"·"}
+            </span>
+            <a
+              className="link inline-flex min-h-(--target-min) items-center"
+              data-fo-corridor-waitlist-jump
+              href={`#${CORRIDOR_WAITLIST_ANCHOR}`}
+            >
+              {c("waitlist.jump")}
+            </a>
+          </div>
+        )}
       </div>
 
       {dates.length === 0 ? null : (

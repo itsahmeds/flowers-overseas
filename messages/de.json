@@ -973,6 +973,11 @@
         "twoTitle": "Unser Florist in {country} bindet den Strauß"
       }
     },
+    "waitlist": {
+      "body": "Hinterlassen Sie Ihre E-Mail-Adresse, und wir schreiben Ihnen ein einziges Mal, an dem Tag, an dem Sie Blumen zur Lieferung {inCountry} bestellen können.",
+      "heading": "Erfahren Sie es, sobald Bestellungen möglich sind",
+      "jump": "Per E-Mail benachrichtigen, sobald Bestellungen möglich sind"
+    },
     "weekday": {
       "friday": "Freitag",
       "monday": "Montag",
@@ -1137,9 +1142,9 @@
   "destinationsHub": {
     "emptyBody": "In dieser Sprache gibt es noch keinen Ratgeber, deshalb ist jedes Ziel auf dieser Seite nur Text. Über diese Länder schreiben wir: {destinations}. Jeder Ratgeber wird von einem Menschen in der Sprache geschrieben, die Sie gerade lesen. Darum wartet diese Seite lieber, als Ihnen eine Übersetzung zu zeigen, die niemand geprüft hat.",
     "h1": "Wohin wir <em>Blumen senden</em> können",
-    "intro": "{count, plural, one {# Land, und dazu haben wir einen Ratgeber geschrieben} other {# Länder, und zu jedem haben wir einen Ratgeber geschrieben}}: was man schenkt, was man nie schenkt, wie eine Adresse geschrieben wird und welche Daten dort im Jahr zählen. Wir schreiben zuerst den Ratgeber und öffnen danach die Bestellungen.",
+    "intro": "{count, plural, one {# Land. Wir schreiben zuerst seinen Ratgeber} other {# Länder. Für jedes schreiben wir zuerst einen Ratgeber}}: was man schenkt, was man nie schenkt, wie eine Adresse geschrieben wird und welche Daten zählen. Bestellungen öffnen wir danach.",
     "noGuide": "Einen Ratgeber zu {country} gibt es in dieser Sprache noch nicht. Sobald er fertig ist, wird diese Zeile zum Link.",
-    "phoneIntro": "{count, plural, one {# Land mit einem Ratgeber, den wir selbst geschrieben haben} other {# Länder, jedes mit einem Ratgeber, den wir selbst geschrieben haben}}.",
+    "phoneIntro": "{count, plural, one {# Land. Wir schreiben zuerst seinen Ratgeber, dann öffnen wir die Bestellungen} other {# Länder. Für jedes schreiben wir zuerst einen Ratgeber, dann öffnen wir die Bestellungen}}.",
     "readGuide": "Zum Ratgeber →",
     "region": {
       "centralEasternEurope": "Mittel- und Osteuropa",
@@ -1147,8 +1152,7 @@
       "southernEurope": "Südeuropa",
       "westernEurope": "Westeuropa"
     },
-    "regionLabel": "Region · {region}",
-    "seoDescription": "{count, plural, one {# Land mit einem Ratgeber, den wir selbst geschrieben haben} other {# Länder, jedes mit einem Ratgeber, den wir selbst geschrieben haben}}: was man schenkt, was man nie schenkt und welche Daten dort im Jahr zählen.",
+    "seoDescription": "{count, plural, one {# Land. Wir schreiben zuerst seinen Ratgeber} other {# Länder. Für jedes schreiben wir zuerst einen Ratgeber}}: was man schenkt, was man nie schenkt und welche Daten zählen. Bestellungen öffnen wir danach.",
     "seoTitle": "Wohin wir Blumen senden können"
   },
   "emails": {

@@ -42,6 +42,7 @@ import {
   windowStart,
 } from "../../country-shop-root";
 import { corridorReviews } from "../../reviews-blocks";
+import { corridorWaitlist } from "../../corridor-waitlist";
 import { BlogPostRoute, blogPostMetadata } from "../../blog-route";
 import { InfoPageRoute, infoPageRouteMetadata } from "../../info-page-route";
 import { planChildOf } from "../../plan-path";
@@ -324,6 +325,7 @@ export default async function LocaleChildRoute({ params }: ChildParams) {
       liveSlots: await corridorShopEntry(match.locale, match.iso2, {
         chips: corridorState(match.iso2, match.locale) === "live",
       }),
+      waitlist: await corridorWaitlist(match.locale, match.iso2),
     });
     if (view === undefined) notFound();
     setRequestLocale(match.locale);

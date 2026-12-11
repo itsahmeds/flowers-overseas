@@ -70,6 +70,10 @@ import {
   observedUndatedOccasions,
   upcomingOccasions,
 } from "./occasions/index.ts";
+import {
+  DESTINATION_STATE_KEYS,
+  destinationStateKey,
+} from "./destination-state.ts";
 import { hasActivePartners } from "./partners.ts";
 
 /** The seven destinations, as the closed code set this module iterates. */
@@ -111,6 +115,29 @@ export function corridorStateKey(state: CorridorState): string {
   return state === "live"
     ? "destinations.state.deliveringNow"
     : "destinations.state.guideNotDelivering";
+}
+
+/**
+ * The state line one destination prints wherever a guide is listed or read: the guide's first
+ * screen, its related row, the hub and the pages that read the hub (spec 051 §13
+ * A-orchestrator-2026-12-11a item 1; TASK-662, TASK-663).
+ *
+ * "Delivering now" only where the corridor itself is `live` (`corridorStateKey()`'s rule above);
+ * otherwise "Waiting list open" for a guide-only destination, the one `destinationStateKey()`
+ * names (not `live`, no pricing record: no florist, no shop, so no timing promise), and the
+ * founder's "Ordering opens soon" for every other one, the priced demo destinations. Two
+ * questions, each asked where it is already answered, so the guide and the lists cannot disagree.
+ * The caller passes `corridorState(iso2, locale)`, which it already holds.
+ */
+export function corridorStateKeyFor(
+  iso2: CountryIso2,
+  state: CorridorState,
+): string {
+  if (state === "live") return corridorStateKey(state);
+  return destinationStateKey(countryConfig(iso2)) ===
+    DESTINATION_STATE_KEYS.waitingList
+    ? DESTINATION_STATE_KEYS.waitingList
+    : corridorStateKey(state);
 }
 
 /**
@@ -370,6 +397,23 @@ export interface CorridorLiveSlots {
  * `name` is the catalogue's authored name for it in this locale (content, as the shop's own chip
  * rows print it), the `href` is `listingPath()`'s.
  */
+/**
+ * The waiting-list block of a guide-only guide (spec 051 §2.4, AC-16; TASK-663), or nothing.
+ *
+ * Supplied by the route for the reason `CorridorLiveSlots` is: the two facts it composes live
+ * outside this module. It is present where, and only where, the waitlist route would accept the
+ * post (`notLiveTarget(locale, [], iso2)` in `src/modules/catalog`, so a shop-set destination
+ * never shows it) **and** the locale's privacy notice exists (`infoPageExists("privacy", locale)`
+ * in `src/modules/content`, so the consent sentence always has its link). The page and the route
+ * therefore cannot disagree. Nothing in it is read from a cookie or a header.
+ */
+export interface CorridorWaitlistSlot {
+  /** `waitlistJoinPath()` with an empty `next`: `/api/waitlist/{locale}/join`. */
+  readonly action: string;
+  /** The locale's published privacy notice, linked from the consent sentence. */
+  readonly privacyHref: string;
+}
+
 export interface CorridorShopChip {
   readonly family: "category" | "occasion";
   readonly key: string;
@@ -385,6 +429,9 @@ export interface CorridorView {
   readonly path: string;
   readonly state: CorridorState;
   readonly nameKey: string;
+  /** `destinations.{iso}.in`: "in Austria", "auf Zypern", the waiting-list block's sentence. */
+  readonly inKey: string;
+  /** `corridorStateKeyFor()`: the first screen's state line. */
   readonly stateKey: string;
   readonly seoTitle: string;
   readonly seoDescription: string;
@@ -404,6 +451,8 @@ export interface CorridorView {
   /** `undefined` when no authored target has a page here: heading included, nothing renders. */
   readonly related: readonly CorridorRelatedView[] | undefined;
   readonly liveSlots: CorridorLiveSlots;
+  /** The waiting-list block and its first-screen jump link, or `undefined`: neither renders. */
+  readonly waitlist: CorridorWaitlistSlot | undefined;
 }
 
 export interface CorridorViewOptions {
@@ -413,6 +462,8 @@ export interface CorridorViewOptions {
    */
   readonly from: IsoDate;
   readonly liveSlots?: CorridorLiveSlots;
+  /** See `CorridorWaitlistSlot`: the route's answer, passed through unchanged. */
+  readonly waitlist?: CorridorWaitlistSlot | undefined;
 }
 
 function crumbsFor(
@@ -477,7 +528,10 @@ function relatedViews(
         {
           iso2: target.iso2,
           nameKey: country.nameKey,
-          stateKey: corridorStateKey(corridorState(target.iso2, locale)),
+          stateKey: corridorStateKeyFor(
+            target.iso2,
+            corridorState(target.iso2, locale),
+          ),
           href: localePath(
             locale,
             "destinations",
@@ -522,7 +576,8 @@ export function corridorView(
     path: localePath(locale, "destinations", slug),
     state,
     nameKey: country.nameKey,
-    stateKey: corridorStateKey(state),
+    inKey: country.inKey,
+    stateKey: corridorStateKeyFor(iso2, state),
     seoTitle: content.seoTitle,
     seoDescription: content.seoDescription,
     h1: content.h1,
@@ -562,5 +617,6 @@ export function corridorView(
         ? { shopChips: options.liveSlots.shopChips }
         : {}),
     },
+    waitlist: options.waitlist,
   };
 }

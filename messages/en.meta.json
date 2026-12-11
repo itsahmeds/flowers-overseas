@@ -1682,7 +1682,7 @@
   },
   "destinationsHub.intro": {
     "source": "human",
-    "sourceHash": "72d7061ed5902787280a8c7a675a986afc323a3bdcd90ddf2d90c1818fe4d131"
+    "sourceHash": "b6c2b4ccb339c138a1b5ccb328632a2dfc0158fd99e163073d5f350463e1a4ce"
   },
   "destinationsHub.noGuide": {
     "source": "human",
@@ -1691,10 +1691,6 @@
   "destinationsHub.readGuide": {
     "source": "human",
     "sourceHash": "ca30938da4069420f832215d1fa96185a4769796a2d1e1cea48aeb150ec5f022"
-  },
-  "destinationsHub.regionLabel": {
-    "source": "human",
-    "sourceHash": "1166f3b9a8b9a26b5c420040ac45120b66b61f712126e0262d6460f870077895"
   },
   "destinationsHub.region.westernEurope": {
     "source": "human",
@@ -1714,7 +1710,7 @@
   },
   "destinationsHub.seoDescription": {
     "source": "human",
-    "sourceHash": "083d9375ecf7e1efb258604d9c30c78de67c77614f9deef27c19d1f93c824715"
+    "sourceHash": "f7dcb0c2bfa4388e829118a4ab3545d52106d5c3617faf15166c6a9f69e6082e"
   },
   "destinationsHub.seoTitle": {
     "source": "human",
@@ -2893,7 +2889,7 @@
   },
   "destinationsHub.phoneIntro": {
     "source": "human",
-    "sourceHash": "69d1e8d20c63dda56efbc2df46aefab06b736fb11a7393c1f23b11354682f372"
+    "sourceHash": "910cca4330b067b2ec2eec23f4d36965199f17aca4ba2e1f6ca0974e343ac9f4"
   },
   "infoPages.status.notYetOpen": {
     "source": "human",
@@ -7319,5 +7315,17 @@
   "consent.cookies.staffSession.purpose": {
     "source": "human",
     "sourceHash": "b81234e092dce1802ec2f186de7c6d76e1e57e9b5c854cdee202adf6254afcc5"
+  },
+  "corridor.waitlist.heading": {
+    "source": "human",
+    "sourceHash": "4cabc3ae732b8f7bd211786aa2fa6b1a1611f83659030c004dbcb37b2447f2f0"
+  },
+  "corridor.waitlist.body": {
+    "source": "human",
+    "sourceHash": "cbe37bdc61ed6c205ff32cd249b0682d1801ab84f6b62e92859efd6cdc3633fc"
+  },
+  "corridor.waitlist.jump": {
+    "source": "human",
+    "sourceHash": "257ebf56acae962e459a37ceec9c769921597b0ecfcd8dcb0263f7d24a113241"
   }
 }

@@ -315,132 +315,130 @@ describe("R5 (T-37): the occasions index's next six, in date order", () => {
   });
 });
 
-describe("R6 (T-37, T-39) and spec 043 AC-9: the destinations hub's state, said once", () => {
+describe("R6 (T-37, T-39) and spec 051 A-orchestrator-2026-12-11a items 1 and 3: the destinations hub states the state per row", () => {
   const GUIDE = "Ordering opens soon";
+  const WAITING = "Waiting list open";
   const LIVE = "Delivering now";
-  const ALL = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"];
+  /** The seven priced destinations; spec 051's 21 are guide-only (no pricing record). */
+  const PRICED = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"];
 
   function renderHub(locale = "en-gb"): string {
     return render(<DestinationsHubPage locale={locale} />, locale);
   }
-  /** The caption's text, or `undefined` when the page has none. */
-  const caption = (html: string): string | undefined => {
-    const line = /data-fo-hub-state-caption[^>]*>([\s\S]*?)<\/p>/u.exec(
-      html,
-    )?.[1];
-    return line?.replace(/<[^>]+>/gu, "");
-  };
-  /**
-   * Every linked row's markup: the desktop region rows and the phone rows of the seven guides.
-   * Spec 051's 21 are text rows until their guides exist (TASK-662 states the state per row).
-   */
-  const rows = (html: string): string[] => [
-    ...[
+  /** Each region row's code and its state line's words, in document order. */
+  const rowStates = (
+    html: string,
+  ): readonly { readonly iso2: string; readonly state: string }[] =>
+    [
       ...html.matchAll(
-        /<li [^>]*data-fo-hub-destination="[A-Z]{2}" data-fo-hub-linked="true"[^>]*>([\s\S]*?)<\/li>/gu,
+        /<li data-fo-hub-destination="([A-Z]{2})" data-fo-hub-linked="(?:true|false)">([\s\S]*?)<\/li>/gu,
       ),
-    ].map((match) => match[1] ?? ""),
-    ...[
-      ...html.matchAll(/data-fo-hub-row="[A-Z]{2}"[^>]*>([\s\S]*?)<\/a>/gu),
-    ].map((match) => match[1] ?? ""),
-  ];
+    ].map((match) => ({
+      iso2: match[1] ?? "",
+      state: (
+        /data-fo-hub-state="[^"]*"[^>]*><span[^>]*><\/span>([^<]*)</u.exec(
+          match[2] ?? "",
+        )?.[1] ?? ""
+      )
+        .replace(/<[^>]+>/gu, "")
+        .trim(),
+    }));
 
-  it("says the shared guide state once, as the caption, and on no row (en, en-gb)", () => {
+  it("says each destination's own state on its row, and has no shared caption (en, en-gb)", () => {
     state.live.clear();
     for (const locale of ["en", "en-gb"]) {
       const html = renderHub(locale);
-      expect(caption(html), locale).toBe(GUIDE);
-      expect(html.split(GUIDE), locale).toHaveLength(2);
-      expect(rows(html), locale).toHaveLength(14);
-      for (const row of rows(html)) expect(row).not.toContain(GUIDE);
+      expect(html, locale).not.toContain("data-fo-hub-state-caption");
+      const rows = rowStates(html);
+      // Every destination once, in the four regions (spec 051 AC-19).
+      expect(rows, locale).toHaveLength(28);
+      for (const row of rows) {
+        expect(row.state, `${locale} ${row.iso2}`).toBe(
+          PRICED.includes(row.iso2) ? GUIDE : WAITING,
+        );
+      }
       expect(html, locale).not.toContain(LIVE);
       expect(html, locale).not.toMatch(/<img/u);
     }
   });
 
-  it("says live on every guide's row once all seven are live, with no caption while spec 051's 21 are guides", () => {
-    state.live = new Set(ALL);
-    const html = renderHub();
-    state.live.clear();
-    // Spec 051's 21 have no guide and stay in the guide state, so the states differ.
-    expect(caption(html)).toBeUndefined();
-    expect(rows(html)).toHaveLength(14);
-    for (const row of rows(html)) expect(row).toContain(LIVE);
-  });
-
-  it("gives every row its own state and drops the caption when the states differ", () => {
-    state.live = new Set(["PL"]);
-    const html = renderHub();
-    state.live.clear();
-    expect(caption(html)).toBeUndefined();
-    const all = rows(html);
-    expect(all).toHaveLength(14);
-    for (const row of all) {
-      expect(row.includes(LIVE) !== row.includes(GUIDE)).toBe(true);
-    }
-    // Poland's two rows (region and phone) and its pill say it is live.
-    expect(html.split(LIVE)).toHaveLength(4);
-  });
-
-  it("gives a live destination its live state, and a guide never reads as live", () => {
-    state.live = new Set(["PL"]);
-    const html = renderHub();
-    state.live.clear();
-    const pills = [
-      ...html.matchAll(
-        /data-fo-hub-pill="([A-Z]{2})"[^>]*>([\s\S]*?)<\/(?:a|span)><\/li>/gu,
-      ),
-    ].map((match) => ({
-      iso2: match[1],
-      text: (match[2] ?? "").replace(/<[^>]+>/gu, " "),
-    }));
-    // All 28 pills; spec 051's 21 are text pills.
-    expect(pills).toHaveLength(28);
-    for (const pill of pills) {
-      expect(pill.text.includes(LIVE), pill.iso2).toBe(pill.iso2 === "PL");
-    }
-  });
-
-  it("lists the same destinations, in the same order, with the same links, as the page below", () => {
+  it("lists a region with no guide in this locale as text rows with their state (Northern Europe)", () => {
     state.live.clear();
     const html = renderHub();
-    const pills = hooks(html, "data-fo-hub-pill");
-    const rows = hooks(html, "data-fo-hub-row");
-    expect(pills).toEqual([
-      "AT",
-      "BE",
-      "BG",
-      "HR",
-      "CY",
-      "CZ",
+    const northern =
+      /data-fo-hub-region="northernEurope"[\s\S]*?<\/section>/u.exec(
+        html,
+      )?.[0] ?? "";
+    expect(hooks(northern, "data-fo-hub-destination")).toEqual([
       "DK",
       "EE",
       "FI",
-      "FR",
-      "DE",
-      "GR",
-      "HU",
       "IE",
-      "IT",
       "LV",
       "LT",
-      "LU",
-      "MT",
-      "NL",
-      "PL",
-      "PT",
-      "RO",
-      "SK",
-      "SI",
-      "ES",
       "SE",
       "GB",
     ]);
-    // The linked phone rows are the seven guides, in the pills' order.
-    expect(rows).toEqual(pills.filter((iso2) => ALL.includes(iso2)));
-    // The phone line counts the same list (spec 007 AC-37; TASK-431).
+    expect(northern).not.toContain("<a ");
+    expect(northern.split(WAITING)).toHaveLength(9);
+  });
+
+  it("says live on a live destination's row only, and the other rows keep their own state", () => {
+    state.live = new Set(["PL"]);
+    const html = renderHub();
+    state.live.clear();
+    expect(html).not.toContain("data-fo-hub-state-caption");
+    for (const row of rowStates(html)) {
+      expect(row.state, row.iso2).toBe(
+        row.iso2 === "PL" ? LIVE : PRICED.includes(row.iso2) ? GUIDE : WAITING,
+      );
+    }
+    // Poland's one row says it, once: the jump list carries no state.
+    expect(html.split(LIVE)).toHaveLength(2);
+  });
+
+  it("replaces the 28 pills with the four-region jump list: plain anchors to each section, the same members", () => {
+    state.live.clear();
+    const html = renderHub();
+    expect(html).not.toContain("data-fo-hub-pill");
+    expect(html).not.toContain("Region · ");
+    const jumps = [
+      ...html.matchAll(
+        /<a [^>]*data-fo-hub-jump="([a-zA-Z]+)"[^>]*href="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu,
+      ),
+    ];
+    expect(jumps.map((match) => match[1])).toEqual([
+      "westernEurope",
+      "northernEurope",
+      "southernEurope",
+      "centralEasternEurope",
+    ]);
+    for (const [, region = "", anchor = "", inner = ""] of jumps) {
+      // The anchor is the region section's own id, so the jump needs no script.
+      expect(html, region).toMatch(
+        new RegExp(
+          `<section [^>]*data-fo-hub-region="${region}" id="${anchor}"`,
+          "u",
+        ),
+      );
+      const section =
+        new RegExp(
+          `data-fo-hub-region="${region}"[\\s\\S]*?</section>`,
+          "u",
+        ).exec(html)?.[0] ?? "";
+      const members = [
+        ...section.matchAll(
+          /data-fo-hub-destination="[A-Z]{2}"[\s\S]*?<span[^>]*class="display[^"]*"[^>]*>([^<]+)<\/span>/gu,
+        ),
+      ].map((match) => match[1]);
+      // The jump row names exactly the section's members, in its order.
+      expect(inner.replace(/<[^>]+>/gu, "|"), region).toContain(
+        members.join(" · "),
+      );
+    }
+    // The phone line counts the same list (spec 007 AC-37; spec 051 AC-19).
     expect(html).toContain(
-      `${pills.length} countries, each with a guide we wrote ourselves.`,
+      "28 countries. For each one we write a guide first, then open ordering.",
     );
   });
 });
