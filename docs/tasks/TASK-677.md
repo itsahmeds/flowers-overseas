@@ -39,6 +39,7 @@ here.
 
 - 2026-12-12: FONT-2 re-proved from PR 883's red run 48711850825 (mobile, all four locales): `div "Try a demo order" 136.6 -> 143.6` (en, en-gb, de), `117.9` from `111.9` (pl); TASK-654's case no longer counts it because it filters sources to the buy section, and the bar is outside it. Red case pushed first (15c605fc9, PR 894): the same hold of Fraunces at 412 px on both projects, sources inside `[data-fo-action-bar]`, exactly 0. Next: its red CI run, then the fix.
 - 2026-12-12: fix written: the bar's amount sits in a cell sized by an unseen `aria-hidden` copy in the display stack's fallback faces only (`globals.css` `action-bar`, `[data-fo-action-bar-hold]`, plus 0.03em tracking for Fraunces' room); the drawn amount is `contain-inline-size`, so it adds no width. Unit: `ui-phone-chrome` markup and the hold rule, `product-page` slot count (the bar's price is two slots now).
+- 2026-12-12: red on main's code, CI run 48871862679 (head 15c605fc9): all 8 docked-bar cases fail (both projects at 412 px), `div "Try a demo order" 136.6 -> 143.6` (en, en-gb), `div "Probebestellung ausprobieren"` the same (de), `div "Wypróbuj zamówienie demonstracyjne" 111.9 -> 117.9` (pl); TASK-654's 8 cases stay green. `lighthouse` red there on main's own code (LCP and image-size budgets, not this task). Rebased on main after PR 879 merged; fix pushed. Next: CI on the fix head.
 
 ## Result
 
