@@ -26,7 +26,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import type { LocaleCode } from "@/config/locales";
-import { formatDate, formatList } from "@/modules/i18n";
+import { collator, formatDate, formatList } from "@/modules/i18n";
 import {
   ChevronDown,
   Display,
@@ -523,6 +523,130 @@ export function OccasionDatesTable({
           </tr>
         ))}
       </tbody>
+    </table>
+  );
+}
+
+/** One date group of the occasion hub's table: the dates, or `null` for the undated rows. */
+export interface OccasionDateGroup {
+  /** The group's key: its ISO dates joined, or `unknown`. */
+  readonly key: string;
+  /** The occurrence's dates (`date`, then `alsoDates`), or `null` where none computes. */
+  readonly dates: readonly string[] | null;
+  readonly rows: readonly OccasionDateRow[];
+}
+
+const UNKNOWN_DATE_GROUP = "unknown";
+
+/**
+ * The occasion hub's rows grouped by date (spec 051 §2.5, AC-23; the `d051` block of
+ * `occasion-hub-*.dc.html`; TASK-664): sorted by date, then by name in `locale`'s collation;
+ * rows sharing their dates form one group, printed once; the observed rows whose date does not
+ * compute form their own group at the end. A pure function of the rows, so the order is asserted
+ * without rendering.
+ */
+export function occasionDateGroups(
+  rows: readonly OccasionDateRow[],
+  locale: LocaleCode,
+): readonly OccasionDateGroup[] {
+  const compare = collator(locale).compare;
+  const datesOf = (row: OccasionDateRow): readonly string[] | null =>
+    row.date === null ? null : [row.date, ...(row.alsoDates ?? [])];
+  const keyOf = (row: OccasionDateRow): string =>
+    datesOf(row)?.join(",") ?? UNKNOWN_DATE_GROUP;
+  const sorted = [...rows].sort((left, right) => {
+    if (left.date !== right.date) {
+      if (left.date === null) return 1;
+      if (right.date === null) return -1;
+    }
+    const byDates =
+      keyOf(left) === keyOf(right) ? 0 : keyOf(left) < keyOf(right) ? -1 : 1;
+    return byDates || compare(left.name, right.name);
+  });
+  const groups: {
+    key: string;
+    dates: readonly string[] | null;
+    rows: OccasionDateRow[];
+  }[] = [];
+  for (const row of sorted) {
+    const key = keyOf(row);
+    const last = groups.at(-1);
+    if (last !== undefined && last.key === key) last.rows.push(row);
+    else groups.push({ key, dates: datesOf(row), rows: [row] });
+  }
+  return groups;
+}
+
+export interface OccasionDateGroupsTableProps {
+  readonly caption: string;
+  /** The date column, then the country column: the date leads because the rows group by it. */
+  readonly columns: readonly [string, string];
+  readonly rows: readonly OccasionDateRow[];
+  readonly locale: LocaleCode;
+  /** The undated group's header (the occasion hub's `dateUnknown`). */
+  readonly unknownDate: string;
+}
+
+/**
+ * The occasion hub's date table at up to 28 rows (spec 051 §2.5, AC-23; TASK-664): one `<tbody>`
+ * per date, the date its `<th scope="rowgroup">` printed once on the start side, the countries on
+ * the end side, a rule between groups only. Every row is text: a country's own occasion page is
+ * linked from "Where we have a page for it", never from here. The shop root keeps
+ * `OccasionDatesTable`'s one-country table, ungrouped.
+ */
+export function OccasionDateGroupsTable({
+  caption,
+  columns,
+  rows,
+  locale,
+  unknownDate,
+}: OccasionDateGroupsTableProps): ReactElement {
+  const head =
+    "label text-ink-subtle border-rule border-b py-[14px] pe-[12px] text-start";
+  return (
+    <table className="text-ui w-full border-collapse">
+      <caption className="text-ink-subtle pb-[12px] text-start text-sm">
+        {caption}
+      </caption>
+      <thead>
+        <tr>
+          {columns.map((column) => (
+            <th className={head} key={column} scope="col">
+              {column}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      {occasionDateGroups(rows, locale).map((group) => (
+        <tbody
+          className="border-rule border-b"
+          data-fo-hub-date-group={group.key}
+          key={group.key}
+        >
+          {group.rows.map((row, index) => (
+            <tr key={row.key} {...(row.hook ?? {})}>
+              {index === 0 ? (
+                <th
+                  className="num text-ink-muted w-[38%] py-[12px] pe-[12px] text-start align-top font-normal lg:w-[34%]"
+                  rowSpan={group.rows.length}
+                  scope="rowgroup"
+                >
+                  {group.dates === null ? (
+                    unknownDate
+                  ) : (
+                    <time dateTime={group.dates[0]}>
+                      {formatOccasionDates(group.dates, locale, "calendarDate")}
+                    </time>
+                  )}
+                </th>
+              ) : null}
+              <td className="display text-body-s py-[3px] align-baseline md:text-[19px] [tr:first-child>&]:pt-[12px] [tr:last-child>&]:pb-[12px]">
+                {row.name}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
     </table>
   );
 }

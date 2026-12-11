@@ -325,7 +325,8 @@ describe("the occasion hub's date table (AC-11, §14 A1, A10, design-round Q6)",
     const heading = /<h2[^>]*id="hub-dates-heading"[^>]*>([^<]*)<\/h2>/u.exec(
       html,
     );
-    expect(heading?.[1]).toBe("When it falls, where we deliver");
+    // Spec 051 A-orchestrator-2026-12-11a item 4: the heading claims no coverage.
+    expect(heading?.[1]).toBe("The date in each country");
     expect(text).toContain("The dates");
   });
 
@@ -337,7 +338,8 @@ describe("the occasion hub's date table (AC-11, §14 A1, A10, design-round Q6)",
     expect(text).toContain("9 May 2027");
     expect(text).toContain("30 May 2027");
     expect(html).toContain("<caption");
-    expect(html).toContain('scope="row"');
+    // Grouped by date (spec 051 AC-23): each date is its group's row-group header.
+    expect(html).toContain('scope="rowgroup"');
     expect(html).toContain('scope="col"');
   });
 

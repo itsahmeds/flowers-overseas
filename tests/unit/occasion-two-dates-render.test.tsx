@@ -161,19 +161,18 @@ describe.each(LOCALES)("AC-76 in %s: the Grandparents' Day hub", (locale) => {
     // TASK-388): the table is the one place the hub prints its dates.
     expect(html).not.toContain("data-fo-hub-first-date");
 
-    const spainRow = readable(element(html, "tr", 'data-fo-hub-date="ES"'));
-    const spainDate = day("2027-07-26", locale, "calendarDate");
-    expect(spainRow).toContain(spainDate);
-    // One date only: the cell is the one value, no second day joined to it.
-    expect(
-      spainRow.slice(spainRow.indexOf(spainDate) + spainDate.length).trim(),
-    ).toBe("");
-    const italyRow = readable(element(html, "tr", 'data-fo-hub-date="IT"'));
-    const italyDate = day("2027-10-02", locale, "calendarDate");
-    expect(italyRow).toContain(italyDate);
-    expect(
-      italyRow.slice(italyRow.indexOf(italyDate) + italyDate.length).trim(),
-    ).toBe("");
+    // One date only: the row's date header (it leads its group, spec 051 AC-23) is the one
+    // value, no second day joined to it.
+    const dateHeader = (iso2: string): string =>
+      readable(
+        element(
+          element(html, "tr", `data-fo-hub-date="${iso2}"`),
+          "th",
+          'scope="rowgroup"',
+        ),
+      ).trim();
+    expect(dateHeader("ES")).toBe(day("2027-07-26", locale, "calendarDate"));
+    expect(dateHeader("IT")).toBe(day("2027-10-02", locale, "calendarDate"));
   });
 
   it("prints both Polish days on the Poland country occasion page's dated line", async () => {

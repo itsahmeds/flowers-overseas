@@ -91,6 +91,7 @@ import {
 import { writeStepSummaryStdout } from "@/lib/step-summary";
 import {
   type CorridorState,
+  type OccasionCalendarRow,
   committedOccasionCalendar,
   corridorIso2ForSlug,
   corridorPageExists,
@@ -671,8 +672,12 @@ export function listingLocales(): readonly LocaleCode[] {
 }
 
 /** Whether a destination keeps a seasonal occasion at all (`occasion_country.observed`). */
-function isObservedIn(occasionKey: string, iso2: CountryIso2): boolean {
-  return committedOccasionCalendar.some(
+function isObservedIn(
+  occasionKey: string,
+  iso2: CountryIso2,
+  calendar: readonly OccasionCalendarRow[] = committedOccasionCalendar,
+): boolean {
+  return calendar.some(
     (row) =>
       row.occasionKey === occasionKey &&
       row.countryIso2 === iso2 &&
@@ -1952,6 +1957,13 @@ export interface ListingViewOptions {
    * the render's own clock is read once.
    */
   readonly now?: Date;
+  /**
+   * The occasion calendar the occasion hub's date table reads (spec 051 AC-23, T-23; TASK-664):
+   * the committed rows unless a test supplies its own, the seam `upcomingOccasions()` already
+   * has. Only `occasionDates` on an occasion hub reads it; every existence rule keeps the
+   * committed calendar.
+   */
+  readonly occasionCalendar?: readonly OccasionCalendarRow[];
 }
 
 /** The message keys the six headings use. Named here; authored in `messages/*.json` by the routes. */
@@ -1978,8 +1990,15 @@ function nextDatesIn(
   occasionKey: string,
   iso2: CountryIso2,
   from: IsoDate,
+  calendar: readonly OccasionCalendarRow[] = committedOccasionCalendar,
 ): Pick<ListingOccasionDate, "date" | "alsoDates"> {
-  const [date, ...alsoDates] = nextOccurrenceDates(occasionKey, iso2, from);
+  const [date, ...alsoDates] = nextOccurrenceDates(
+    occasionKey,
+    iso2,
+    from,
+    12,
+    calendar,
+  );
   return {
     date: date ?? null,
     ...(alsoDates.length === 0 ? {} : { alsoDates }),
@@ -2167,6 +2186,7 @@ export async function listingView(
   const fromParse = IsoDateSchema.safeParse(options.from ?? todayIso(now));
   if (!fromParse.success) return undefined;
   const from: IsoDate = fromParse.data;
+  const calendar = options.occasionCalendar ?? committedOccasionCalendar;
   const page = options.page ?? 1;
   const hub = iso2 === undefined;
   /**
@@ -2434,6 +2454,8 @@ export async function listingView(
         )),
     ...(pageType === "occasionHub" && entityKey !== undefined
       ? {
+          // Every published destination, guide-only ones included (spec 051 §2.5, AC-23): a
+          // guide-only destination has no country occasion page, so its row never links.
           occasionDates: publishedCountries(locale).map((country2) => {
             // R3: an entry links only where its **country occasion page** exists: the picker's own
             // link, decided once in `linksFor()` by the existence rule (spec 004 AC-14), and only
@@ -2455,9 +2477,9 @@ export async function listingView(
             return {
               iso2: country2,
               nameKey: countryConfig(country2).nameKey,
-              observed: isObservedIn(entityKey, country2),
-              ...(isObservedIn(entityKey, country2)
-                ? nextDatesIn(entityKey, country2, from)
+              observed: isObservedIn(entityKey, country2, calendar),
+              ...(isObservedIn(entityKey, country2, calendar)
+                ? nextDatesIn(entityKey, country2, from, calendar)
                 : { date: null }),
               ...(href === undefined ? {} : { href }),
             };
