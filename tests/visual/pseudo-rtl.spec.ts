@@ -142,6 +142,32 @@ test(`${PSEUDO_RTL_PATH}/poland/flowers matches the committed right-to-left base
 });
 
 /**
+ * Spec 051 §7 "RTL", AC-27 (TASK-662): the destinations hub under the RTL pseudo-locale. The
+ * first screen (the letter with the region jump list, its arrows turned to point down in both
+ * directions) and the first region's cells, mirrored by logical CSS. Header unstuck.
+ */
+for (const part of [
+  { suffix: "head", selector: "[data-fo-hub-band]" },
+  { suffix: "region", selector: "[data-fo-hub-region='westernEurope']" },
+] as const) {
+  test(`${PSEUDO_RTL_PATH}/send-flowers-to's ${part.suffix} matches the committed right-to-left baseline`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await recordConsentRefusal(context, baseURL);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const hub = `${PSEUDO_RTL_PATH}/send-flowers-to`;
+    expect((await page.goto(hub))?.status(), hub).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator(part.selector)).toHaveScreenshot(
+      `ar-XB-hub-${part.suffix}.png`,
+      { stylePath: STATIC_HEADER_STYLE },
+    );
+  });
+}
+
+/**
  * Spec 007 AC-26, T-28 (TASK-095): the corridor guide under the RTL pseudo-locale, the ninth of
  * the nine corridor baselines. The page is the first corridor the `/ar-XB` hub links (a country
  * the data publishes, never one named here): the English guide inside pseudo chrome, its first

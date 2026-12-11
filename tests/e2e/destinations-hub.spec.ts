@@ -13,7 +13,9 @@
  *    fact one, because the home's destinations grid links the corridor directly;
  *  - the trailing-slash form is a permanent redirect to the bare URL (§14 A6) while every other
  *    shape is a hard 404 with no `Location`;
- *  - the document is the same bytes with and without cookies and renders with JavaScript off.
+ *  - the document is the same bytes with and without cookies and renders with JavaScript off;
+ *  - spec 051 T-19: 28 rows in four regions, the state per row, the count in page and head, and a
+ *    jump list that works with JavaScript off.
  */
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
@@ -109,6 +111,91 @@ test.describe("the hub exists in every locale (AC-20)", () => {
     await expect(page.locator("[data-fo-hub-linked=false]")).toHaveCount(28);
     await expect(page.locator("[data-fo-hub-linked=true]")).toHaveCount(0);
     await expect(page.locator("[data-fo-hub-empty]")).toHaveCount(1);
+  });
+});
+
+/**
+ * Spec 051 T-19 (AC-19; A-orchestrator-2026-12-11a items 1 to 3; TASK-662): the served hub at 28.
+ * Four region headings in §2.6's order, each region's names in the locale's collation, a link
+ * where the guide exists and text otherwise, each row with its own state, and the count of 28 in
+ * the intro and the meta description. The jump list is plain anchors: it works with JS off.
+ */
+test.describe("spec 051 T-19: the hub at 28", () => {
+  const REGIONS = [
+    "Western Europe",
+    "Northern Europe",
+    "Southern Europe",
+    "Central and Eastern Europe",
+  ];
+
+  for (const hub of ["/en/send-flowers-to", "/en-gb/send-flowers-to"]) {
+    test(`${hub}: four regions in order, 28 rows in collation order, the state per row, 28 stated`, async ({
+      page,
+    }) => {
+      const locale = hub.split("/")[1] ?? "en";
+      await page.goto(hub);
+      await expect(page.locator("[data-fo-hub-region] h2")).toHaveText(REGIONS);
+      await expect(page.locator("[data-fo-hub-destination]")).toHaveCount(28);
+      const collator = new Intl.Collator(locale);
+      for (const region of await page.locator("[data-fo-hub-region]").all()) {
+        const names = (
+          await region
+            .locator("[data-fo-hub-destination] .display")
+            .allTextContents()
+        ).map((name) => name.trim());
+        expect(names.length).toBeGreaterThan(0);
+        expect(names).toEqual([...names].sort(collator.compare));
+      }
+      // Each row says its own state: no shared caption.
+      await expect(page.locator("[data-fo-hub-state-caption]")).toHaveCount(0);
+      await expect(
+        page.locator(
+          '[data-fo-hub-state="destinations.state.waitingList"]:has-text("Waiting list open")',
+        ),
+      ).toHaveCount(21);
+      await expect(
+        page.locator(
+          '[data-fo-hub-state="destinations.state.guideNotDelivering"]:has-text("Ordering opens soon")',
+        ),
+      ).toHaveCount(7);
+      // A link where the guide exists, text otherwise.
+      await expect(page.locator("[data-fo-hub-linked=true] a")).toHaveCount(7);
+      await expect(page.locator("[data-fo-hub-linked=false] a")).toHaveCount(0);
+      // The count, in the page and in the head.
+      await expect(page.locator("[data-fo-hub-lede]")).toContainText(
+        "28 countries. For each one we write a guide first",
+      );
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        "content",
+        /^28 countries\. For each one we write a guide first/u,
+      );
+    });
+  }
+
+  test("the jump list reaches each region with JavaScript off, at 1440 and at 390", async ({
+    browser,
+  }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport,
+      });
+      const page = await context.newPage();
+      await page.goto("/en-gb/send-flowers-to");
+      const jumps = page.locator("[data-fo-hub-jump]");
+      await expect(jumps).toHaveCount(4);
+      await expect(jumps.first()).toBeInViewport();
+      await page.locator('[data-fo-hub-jump="centralEasternEurope"]').click();
+      await expect(page).toHaveURL(/#hub-centralEasternEurope$/u);
+      await expect(
+        page.locator("#hub-centralEasternEurope h2"),
+        `${viewport.width}`,
+      ).toBeInViewport();
+      await context.close();
+    }
   });
 });
 

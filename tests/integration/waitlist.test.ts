@@ -4,11 +4,19 @@
  * `waitlist_signup` with its RLS, the signup as the system role (one row per address and
  * country, unconfirmed), the confirm and stop stamps, the three sweeps on an injected clock, and
  * the migration's down and up again.
+ *
+ * Spec 051 T-17 (AC-17; TASK-663) below: the guide's form posts to the waitlist route **as it is**
+ * (`POST /api/waitlist/{locale}/join`, unchanged), here called with the four posts of AC-17 for a
+ * destination of the 21 (Sweden) inside a rolled-back transaction, with the mailer and the log sink
+ * captured: one unconfirmed row and one confirmation email for a ticked valid post, nothing without
+ * the tick, a 404 and nothing stored for a forged shop-set country, and the address in no URL and
+ * no log line. Red with the route skipping `notLiveTarget()` (the forged post would store a row).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTranslator } from "next-intl";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { runRetentionSweep } from "../../src/jobs/retention.ts";
 import {
@@ -25,6 +33,85 @@ import {
   type ScratchDatabase,
   type Tx,
 } from "./support/scratch-db.ts";
+
+/**
+ * T-17's captures: the transaction the route's system runner writes into, the mail it sends and the
+ * log lines it writes. Only the waitlist route reads these mocks; the T-92 cases call the customer
+ * writers by path, not through the barrels mocked here.
+ */
+const capture = vi.hoisted(() => ({
+  tx: undefined as unknown,
+  mail: [] as { tag: string; to: string; text: string }[],
+  logs: [] as string[],
+}));
+
+vi.mock("@/modules/notifications", async (original) => ({
+  ...(await original<typeof import("@/modules/notifications")>()),
+  getMailer: () => ({
+    send: (message: { tag: string; to: string; text: string }) => {
+      capture.mail.push({
+        tag: message.tag,
+        to: message.to,
+        text: message.text,
+      });
+      return Promise.resolve({ providerRef: "captured" });
+    },
+  }),
+}));
+
+vi.mock("@/modules/customers", async (original) => {
+  const actual = await original<typeof import("@/modules/customers")>();
+  const { asApp: enter } = await import("./support/scratch-db.ts");
+  const { runnerOf: run } = await import("./support/sql-runner.ts");
+  return {
+    ...actual,
+    systemAccountRunner:
+      () =>
+      async <T>(fn: (db: ReturnType<typeof run>) => Promise<T>): Promise<T> => {
+        const tx = capture.tx as Parameters<typeof run>[0];
+        await enter(tx, { role: "system" });
+        try {
+          return await fn(run(tx));
+        } finally {
+          await tx.unsafe("RESET ROLE");
+        }
+      },
+  };
+});
+
+vi.mock("@/lib/logger", async (original) => {
+  const actual = await original<typeof import("@/lib/logger")>();
+  return {
+    ...actual,
+    logger: actual.createLogger({
+      level: "debug",
+      write: (line: string) => {
+        capture.logs.push(line);
+      },
+    }),
+  };
+});
+
+vi.mock("next-intl/server", async () => {
+  const { loadMessages, MESSAGE_NAMESPACES } =
+    await import("../../src/modules/i18n/messages.ts");
+  return {
+    getTranslations: ({
+      locale,
+      namespace,
+    }: {
+      locale: string;
+      namespace?: string;
+    }) =>
+      Promise.resolve(
+        createTranslator({
+          locale,
+          messages: loadMessages(locale, [...MESSAGE_NAMESPACES]),
+          ...(namespace === undefined ? {} : { namespace }),
+        } as Parameters<typeof createTranslator>[0]),
+      ),
+  };
+});
 
 const server = await probeLocalServer();
 
@@ -238,6 +325,114 @@ describe.skipIf(server.url === undefined)(
           SELECT indexdef AS def FROM pg_indexes WHERE indexname = 'product_core_rank_key'`;
         expect(index?.def).toContain("UNIQUE INDEX");
         expect(index?.def).toContain("WHERE (core_rank IS NOT NULL)");
+      });
+    });
+  },
+);
+
+describe.skipIf(server.url === undefined)(
+  `spec 051 T-17: the guide's form, posted to the route as it is (AC-17)${server.url === undefined ? ` — skipped: ${server.reason}` : ""}`,
+  () => {
+    let scratch: ScratchDatabase;
+    const ADDRESS = "sven.t17@example.test";
+
+    beforeAll(async () => {
+      scratch = await scratchDatabase(server.url ?? "", "waitlist_t17");
+      await scratch.sql`INSERT INTO locale (code, bcp47, name) VALUES ('en', 'en', 'English')
+                        ON CONFLICT DO NOTHING`;
+    }, 120_000);
+
+    afterAll(async () => {
+      await scratch.drop();
+    });
+
+    async function post(
+      fields: Readonly<Record<string, string>>,
+    ): Promise<Response> {
+      const { POST } =
+        await import("../../src/app/api/waitlist/[locale]/join/[[...rest]]/route.ts");
+      return POST(
+        new Request("http://localhost/api/waitlist/en/join", {
+          method: "POST",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+            "sec-fetch-site": "same-origin",
+          },
+          body: new URLSearchParams(fields).toString(),
+        }),
+        { params: Promise.resolve({ locale: "en", rest: [] }) },
+      );
+    }
+
+    async function stored(tx: Tx) {
+      return tx<{ country_iso2: string; locale: string; confirmed: boolean }[]>`
+        SELECT country_iso2, locale, confirmed_at IS NOT NULL AS confirmed
+        FROM waitlist_signup ORDER BY created_at`;
+    }
+
+    it("a ticked, valid post for Sweden stores one unconfirmed row, sends one email, logs the id and country, 303 to sent", async () => {
+      capture.mail.length = 0;
+      capture.logs.length = 0;
+      await rolledBack(scratch.sql, async (tx) => {
+        capture.tx = tx;
+        const response = await post({
+          country: "se",
+          email: ADDRESS,
+          consent: "yes",
+        });
+        expect(response.status).toBe(303);
+        const location = response.headers.get("location") ?? "";
+        expect(location).toMatch(/[?&]waitlist=sent(?:&|$)/u);
+        expect(location).not.toContain(ADDRESS);
+        expect(location).not.toContain(encodeURIComponent(ADDRESS));
+        expect(await stored(tx)).toEqual([
+          { country_iso2: "SE", locale: "en", confirmed: false },
+        ]);
+        expect(capture.mail).toHaveLength(1);
+        expect(capture.mail[0]?.to).toBe(ADDRESS);
+        expect(capture.mail[0]?.tag).toBe("waitlist_confirm");
+        const joined = capture.logs.filter((line) =>
+          line.includes("waitlist.joined"),
+        );
+        expect(joined).toHaveLength(1);
+        expect(joined[0]).toContain('"country":"SE"');
+        expect(joined[0]).toMatch(/"waitlist_id":/u);
+        for (const line of capture.logs) {
+          expect(line).not.toContain(ADDRESS);
+          expect(line).not.toContain("sven.t17");
+        }
+      });
+    });
+
+    it("without the tick nothing is stored or sent, and the 303 carries waitlist=consent", async () => {
+      capture.mail.length = 0;
+      await rolledBack(scratch.sql, async (tx) => {
+        capture.tx = tx;
+        const response = await post({ country: "se", email: ADDRESS });
+        expect(response.status).toBe(303);
+        const location = response.headers.get("location") ?? "";
+        expect(location).toMatch(/[?&]waitlist=consent(?:&|$)/u);
+        expect(location).not.toContain("sven.t17");
+        expect(await stored(tx)).toEqual([]);
+        expect(capture.mail).toEqual([]);
+      });
+    });
+
+    it("a forged post naming a shop-set country answers 404 and stores nothing", async () => {
+      capture.mail.length = 0;
+      await rolledBack(scratch.sql, async (tx) => {
+        capture.tx = tx;
+        for (const country of ["de", "pl"]) {
+          const response = await post({
+            country,
+            email: ADDRESS,
+            consent: "yes",
+          });
+          expect(response.status, country).toBe(404);
+          expect(response.headers.get("location"), country).toBeNull();
+        }
+        expect(await stored(tx)).toEqual([]);
+        expect(capture.mail).toEqual([]);
       });
     });
   },

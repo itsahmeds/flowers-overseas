@@ -9,9 +9,10 @@
  * on its end side (spec 051 replaced the 28 pills: four plain in-page anchors, each the region's
  * heading over its names in muted text; on a phone one row of four pill anchors under the phone
  * intro) · the lede (`destinationsHub.intro`) · one section per region in `countryRegions` order,
- * an `<h2>` and the region's destinations: a three-column grid of ruled cells from `md`, ruled
- * rows on a phone. In a locale where no destination has a page (`de`, `pl`) the whole-page empty
- * state replaces the jump list and the regions.
+ * an `<h2>` and the region's destinations: a grid of ruled cells from `md` (two columns, the
+ * board's three from `lg`, so a 28 px name never sits in a column under twelve of its own
+ * characters, spec 004 AC-118), ruled rows on a phone. In a locale where no destination has a page
+ * (`de`, `pl`) the whole-page empty state replaces the jump list and the regions.
  *
  * Two kinds of destination, and nothing between them:
  *
@@ -231,7 +232,7 @@ export function DestinationsHubPage({
               // section, no script. From `md` four ruled rows, the heading over the region's
               // names; below `md` one horizontal row of pills, the heading alone.
               <ul
-                className="md:border-rule -me-[20px] flex list-none gap-[8px] overflow-x-auto p-0 py-[4px] md:col-span-12 md:me-0 md:grid md:gap-0 md:overflow-visible md:border-t md:py-0 lg:col-span-6"
+                className="md:border-rule flex list-none gap-[8px] p-0 py-[4px] max-md:-mx-(--gutter-s) max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-(--gutter-s) md:col-span-12 md:grid md:gap-0 md:border-t md:py-0 lg:col-span-6"
                 data-fo-hub-jumps
               >
                 {view.regions.map((region) => (
@@ -309,7 +310,7 @@ export function DestinationsHubPage({
             >
               {registryLabel(t, region.headingKey)}
             </Display>
-            <ul className="border-rule list-none border-t p-0 md:grid md:grid-cols-3 md:gap-x-[32px] md:border-t-0">
+            <ul className="border-rule list-none border-t p-0 md:grid md:grid-cols-2 md:gap-x-[32px] md:border-t-0 lg:grid-cols-3">
               {region.destinations.map((destination) => (
                 <RegionDestination
                   country={named(destination)}

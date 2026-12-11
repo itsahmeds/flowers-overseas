@@ -269,8 +269,7 @@ describe("T-38: the stated number is the listed rows, with the committed registr
       expect(leadingNumber(page.phone), page.phone).toBe(page.rows);
       const description = await hub.description(locale);
       expect(leadingNumber(description), description).toBe(page.rows);
-      // The first case loads the route and the catalogue cold (about 3.5 s on a loaded machine).
-    }, 20_000);
+    });
   }
 });
 

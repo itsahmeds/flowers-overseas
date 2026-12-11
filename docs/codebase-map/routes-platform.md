@@ -18,6 +18,7 @@ API, vendor portal, dev pages, sitemaps, feeds and the root layout files. Paths 
 | `(dev)/dev/components/checkout-steps/express-refusal.ts` | The express post of `/dev/components/checkout-st… | 013 |
 | `(dev)/dev/components/checkout.tsx` | The gallery's "Checkout" section: every state… | 010 |
 | `(dev)/dev/components/corridor-state-b/page.tsx` | `/dev/components/corridor-state-b` — the… | 007 |
+| `(dev)/dev/components/corridor-waitlist/page.tsx` | `/dev/components/corridor-waitlist`: a… | 051 |
 | `(dev)/dev/components/gated.ts` | The fake providers `/dev/components` renders… | 004 |
 | `(dev)/dev/components/page.tsx` | `/dev/components` — the component gallery (spec… | 004 |
 | `(dev)/dev/components/payment-state-names.ts` | The locales and states `/dev/components/payments… | 013 |

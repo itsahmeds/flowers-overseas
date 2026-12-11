@@ -164,7 +164,8 @@ const FIRST_SCREEN: Readonly<
   },
   destinationsHub: {
     h1: "display",
-    action: "main a[data-fo-hub-pill]:visible, main a[data-fo-hub-row]:visible",
+    // Spec 051 (TASK-662): the region jump list replaced the pills.
+    action: "main a[data-fo-hub-jump]:visible, main a[data-fo-hub-row]:visible",
   },
   guide: { h1: "display", action: "main [data-fo-corridor-shop] a" },
   product: { h1: "title", action: "main [data-fo-pdp-price]" },

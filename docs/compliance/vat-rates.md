@@ -21,6 +21,38 @@ the only destination that figure is documented for, and it is the only destinati
 | RO | `demo` | RON | 19% (1 900 bp) | 19% (1 900 bp) | **Provisional — accountant to confirm** (flowers authored at the standard rate) |
 | NL | `demo` | EUR | 9% (900 bp) | 21% (2 100 bp) | **Provisional — accountant to confirm** |
 
+### The 21 guide-only destinations: no rate, no supply
+
+Spec 051 (§8 "VAT", TASK-663) adds 21 destinations with a guide and a waiting list and no shop:
+no pricing record, no product, no florist, no supply model. No flower VAT rate is invented for a
+country we do not supply: `country.vat_rate_bp` is null for each (migration `0073`) until the
+accountant's answer is entered at go-live, when the country's row joins the table above as
+"provisional, accountant to confirm" and its pricing record is authored.
+
+| Destination | Status | Currency | Flowers | Standard (add-ons) | Status of the figure |
+|---|---|---|---|---|---|
+| AT | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| BE | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| BG | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| HR | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| CY | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| CZ | `demo` | CZK | no rate: no supply | no rate: no supply | none held |
+| DK | `demo` | DKK | no rate: no supply | no rate: no supply | none held |
+| EE | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| FI | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| GR | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| HU | `demo` | HUF | no rate: no supply | no rate: no supply | none held |
+| IE | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| LV | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| LT | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| LU | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| MT | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| PT | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| SK | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| SI | `demo` | EUR | no rate: no supply | no rate: no supply | none held |
+| SE | `demo` | SEK | no rate: no supply | no rate: no supply | none held |
+| GB | `demo` | GBP | no rate: no supply | no rate: no supply | none held |
+
 ## Why a provisional rate is safe to hold in the tree
 
 No order can be placed into a `demo` destination (spec 005 §2 "Availability"), so no invoice and
