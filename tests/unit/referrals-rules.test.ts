@@ -2,7 +2,7 @@
  * Spec 050's pure rules (§10 T-04 unit half, T-14, T-15 unit half, T-27 unit half, T-33, T-34
  * unit half; AC-4, AC-14, AC-15, AC-27, AC-33, AC-34; TASK-484, TASK-485).
  */
-import { randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
@@ -16,7 +16,29 @@ import {
   generateReferralCode,
   normaliseReferralCode,
   qualifies,
+  type RandomBytes,
 } from "../../src/modules/referrals/rules.ts";
+
+/** Crockford base32 as spec 050 §2.2 names it, written out here rather than read from config. */
+const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/**
+ * A seeded stand-in for `crypto.randomBytes`: SHA-256 of the seed and a counter. Every run draws
+ * the same bytes, so a red run replays exactly and nothing passes or fails by chance.
+ */
+function seededBytes(seed: string): RandomBytes {
+  let counter = 0;
+  return (size) => {
+    const out = new Uint8Array(size);
+    for (let filled = 0; filled < size; counter += 1) {
+      const block = createHash("sha256").update(`${seed}:${counter}`).digest();
+      const take = Math.min(block.length, size - filled);
+      out.set(block.subarray(0, take), filled);
+      filled += take;
+    }
+    return out;
+  };
+}
 
 const eligibleFriend = {
   programmeOn: true,
@@ -35,12 +57,39 @@ describe("generateReferralCode (AC-4)", () => {
     expect(generateReferralCode(() => bytes)).toBe("09AHJZ0Z");
   });
 
-  it("10 000 codes match the pattern and hold no part of the fixture's name or email", () => {
-    const forbidden = ["ANNA", "NOWAK", "ANNANOWAK"];
+  it("each of the 256 byte values maps to one character, and each character to exactly 8 of them", () => {
+    const drawn = new Map<string, number>();
+    for (let byte = 0; byte < 256; byte += 1) {
+      const code = generateReferralCode((size) =>
+        new Uint8Array(size).fill(byte),
+      );
+      expect(code).toBe((CROCKFORD[byte % 32] ?? "").repeat(8));
+      drawn.set(code[0] ?? "", (drawn.get(code[0] ?? "") ?? 0) + 1);
+    }
+    expect([...drawn.keys()].sort().join("")).toBe(CROCKFORD);
+    expect([...drawn.values()].every((count) => count === 8)).toBe(true);
+  });
+
+  // §2.2 promises an opaque code with "nothing derived from a name or email", and §5.2 gives the
+  // generator no input but randomness: `generateReferralCode(random)`. So AC-4's scan proves that
+  // each code is exactly what its random bytes spell and nothing else reaches it. It does not
+  // forbid a uniform draw that happens to spell a name: "ANNA" turns up about once in 210 000
+  // codes, which is why the earlier scan of random draws for name fragments failed by chance.
+  it("10 000 seeded draws each match the pattern and are exactly what their 8 random bytes spell", () => {
+    const random = seededBytes("spec-050-ac-4");
     for (let index = 0; index < 10_000; index += 1) {
-      const code = generateReferralCode(randomBytes);
+      const asked: number[] = [];
+      let bytes: Uint8Array = new Uint8Array(0);
+      const code = generateReferralCode((size) => {
+        asked.push(size);
+        bytes = random(size);
+        return bytes;
+      });
+      expect(asked).toEqual([8]);
       expect(code).toMatch(REFERRAL_CODE_PATTERN);
-      for (const part of forbidden) expect(code.includes(part)).toBe(false);
+      expect(code).toBe(
+        Array.from(bytes, (byte) => CROCKFORD[byte % 32]).join(""),
+      );
     }
   });
 

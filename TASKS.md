@@ -633,7 +633,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-650 | LCP and listing image transfer back under the Lighthouse budgets | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-650.md`. Overnight sweep 2026-12-10 finding LH-3, LH-4. |
 | TASK-651 | Container job rebuilds the image when build scripts change | 040-hosting-railway-cloudflare | 1 | done | backend-implementer | [#875](https://github.com/itsahmeds/flowers-overseas/pull/875) | [#875](https://github.com/itsahmeds/flowers-overseas/pull/875) | Brief: `docs/tasks/TASK-651.md`. Overnight sweep 2026-12-10 finding CI-1. |
 | TASK-652 | Card preview font swap moves nothing in the buy form | 004-design-system-layout | 1 | done | frontend-implementer | [#878](https://github.com/itsahmeds/flowers-overseas/pull/878) | — | Brief: `docs/tasks/TASK-652.md`. Overnight sweep 2026-12-10 finding FLAKE-1. |
-| TASK-653 | Referral code test asserts what the generator promises, with no chance failure | 050-referrals | 1 | todo | backend-implementer | — | — | Brief: `docs/tasks/TASK-653.md`. Overnight sweep 2026-12-10 finding FLAKE-2. |
+| TASK-653 | Referral code test asserts what the generator promises, with no chance failure | 050-referrals | 1 | in_progress | backend-implementer | — | — | Brief: `docs/tasks/TASK-653.md`. Overnight sweep 2026-12-10 finding FLAKE-2. |
 | TASK-654 | Date chips and price line hold still when the display font loads | 004-design-system-layout | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-654.md`. Overnight sweep 2026-12-10 finding FONT-1. |
 
 ## Open decisions blocking tasks
