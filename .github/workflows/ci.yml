@@ -783,7 +783,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -uo pipefail
-          # Every input of `docker build` and of the `pnpm build` it runs (TASK-651): the build
+          # Every input of the image and of the `pnpm build` inside it (TASK-651): the build
           # context minus `.dockerignore` and minus the lint/format/commit tooling the build never
           # reads. `scripts/` is here because `pnpm build` is `node scripts/build.ts`; the root
           # `*.ts` files because `next build` type-checks every one the context holds.

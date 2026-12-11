@@ -39,6 +39,7 @@ here.
 
 - 2026-12-11: re-proved CI-1 on main 09a9d1e33 (the scope list had no `scripts`, `seed`, `db`, `content`, `messages`, `public`, `types`, root `*.ts` or `tsconfig.json`); six tests in `tests/unit/ci-workflow.test.ts` red (3 failed), path list widened to the whole read build context, green. Next: gates, PR, CI.
 - 2026-12-11: cheap gates green (typecheck, lint, format:check, i18n:check, check:no-db, codebase:map --check, tasks:check all exit 0); PR 875 ready with `ci:full`.
+- 2026-12-11: CI run 48689508832 (head 9e85938d6): `test-unit` red in `seed-no-db-seam.test.ts`, which finds the container's build step by the text "docker build" and my scope comment named it. Comment reworded; all 12 unit files that read `ci.yml` green locally (785 tests). `e2e` shard 2 red on FLAKE-1 (`product-card-preview.spec.ts:121`), already red on main.
 
 ## Result
 
