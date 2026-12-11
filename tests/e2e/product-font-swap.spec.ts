@@ -226,28 +226,32 @@ for (const url of POLAND_PDPS) {
         const strong = document.querySelector(
           `${region} [data-fo-pdp-price] strong`,
         );
-        if (strong !== null) {
-          const style = getComputedStyle(strong);
-          await document.fonts.load(
-            `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-            strong.textContent ?? "",
-          );
-        }
+        // Wait on the Fraunces faces themselves: `document.fonts.load()` with the element's whole
+        // stack would also try the stack's `local()` fallback faces, which a Linux runner lacks.
+        await Promise.allSettled(
+          [...document.fonts]
+            .filter(
+              (font) => display.test(font.family) && font.status === "loading",
+            )
+            .map((font) => font.loaded),
+        );
         await document.fonts.ready;
         await new Promise<void>((resolve) => {
           setTimeout(resolve, 500);
         });
+        const style = strong === null ? null : getComputedStyle(strong);
         return {
           displayFaces: [...document.fonts]
             .filter((font) => display.test(font.family))
             .map((font) => font.status),
+          // The price's stack names Fraunces first, and Fraunces' roman face for its text is in.
           priceInFraunces:
-            strong === null
-              ? false
-              : document.fonts.check(
-                  `${getComputedStyle(strong).fontSize} ${getComputedStyle(strong).fontFamily}`,
-                  strong.textContent ?? "",
-                ),
+            style !== null &&
+            /^["']?displayFont/u.test(style.fontFamily) &&
+            document.fonts.check(
+              `${style.fontWeight} ${style.fontSize} displayFont`,
+              strong?.textContent ?? "",
+            ),
         };
       },
       { family: DISPLAY_FAMILY.source, region: REGION },
