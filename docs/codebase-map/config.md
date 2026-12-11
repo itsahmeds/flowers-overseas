@@ -38,6 +38,7 @@ Config and datasets (`src/config/`). Paths are relative to `src/config/`.
 | `countries.ts` | Destination-country registry (spec 004 §2… | 004 |
 | `currencies-client.data.ts` | Each currency's minor-unit exponent,… | 003 |
 | `currencies.ts` | Currency configuration | 003 |
+| `destination-facts.data.ts` | Currency and time zone of every destination… | 051 |
 | `discounts.ts` | Discount code limits | 047 |
 | `feature-flags.ts` | The feature-flag registry (AC-14) | 012 |
 | `finance.ts` | Admin finance settings (spec 030b §5.2… | 030 |

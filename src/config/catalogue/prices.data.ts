@@ -367,7 +367,7 @@ export interface PricingRegistryDestination {
  * The cross-check between a registry and its pricing records (spec 051 §2.1 bullet 3, AC-3):
  * throws, naming every code at fault, when a `live` destination has no record or a record names a
  * code the registry does not hold. A `demo` (or `disabled`) destination without a record is
- * allowed: that is a guide-only destination. Exported so `tests/unit/destination-pricing.test.ts`
+ * allowed: that is a guide-only destination. Exported so `tests/unit/destination-pricing-registry.test.ts`
  * can run it over fixture registries; the module runs it once, at load, over the committed pair.
  */
 export function assertPricingCoversRegistry(

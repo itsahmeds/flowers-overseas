@@ -46,11 +46,11 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-12: 21 registry rows and four regions in `src/config/countries.ts`, `prices.data.ts` cross-check as `assertPricingCoversRegistry` (live needs a record, records name registry codes), `destinationStateKey` moved to `src/modules/geo/destination-state.ts` (pricing read would be a load-time cycle) with `destinations.state.waitingList`, names, in-forms and region keys in four catalogues plus admin names. Tests: countries-config (T-01), `more-destinations-no-code` (T-02), `destination-pricing-registry` (T-03), `guide-only-builders` (T-04). Built with TASK-657 in one PR (#895).
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+PR #895 (with TASK-657). 28 destinations and spec 051 §2.6's four regions in `src/config/countries.ts`; `assertPricingCoversRegistry` in `prices.data.ts` (live needs a record, a record names a registry code, demo without one is guide-only); `destinationStateKey` moved to `src/modules/geo/destination-state.ts` (`countries.ts` cannot import `prices.data.ts`: load-time cycle) and a guide-only destination reads `destinations.state.waitingList`; `scripts/catalogue-check.ts` now holds live and priced-demo destinations to the price rules, so `seed:check` stays clean (42 files, ten families). No builder needed a change for AC-4: none reads pricing for every registry country. Tests: unit T-01 in `countries-config` (5 new cases), T-02 `more-destinations-no-code` (4), T-03 `destination-pricing-registry` (7); integration T-04 `guide-only-builders` (11, no database, run locally green). Owed before merge: the orchestrator approves the 47 new `en` keys (en/en-gb unreviewed share 7.8% unapproved, 2.5% approved, baseline 2.6%), listed in the PR. Visual baselines for hub and home will move with 28 rows (TASK-662 re-takes them).
