@@ -21,8 +21,9 @@
  *    a first interaction, so the `Esc` has loaded before it can follow (spec 004 §14
  *    A-founder-2026-10-19a clause 3 brings the module under this rule).
  *  - `trigger: "interaction"`: at the first pointer press, focus or input on the island's
- *    own control only. For an island that matters only once the visitor acts; none today (the
- *    home sentence, the one such island, left with the old home: TASK-543).
+ *    own control only. For an island that matters only once the visitor acts: the header field's
+ *    search suggestions (spec 045 §5, "only on the first focus of the field"; TASK-649, which took
+ *    them out of the after-paint chunk every page load fetched).
  *
  * **Why the second kind exists: the budget.** Lighthouse counts each request's headers (about
  * 380 B) on top of its Brotli body against the 131,072 B script budget (spec 004 §14 A1), so a
@@ -148,12 +149,12 @@ export const DEFERRED_ISLANDS: readonly DeferredIsland[] = [
   {
     id: "search-suggest",
     status: "deferred",
-    trigger: "paint",
-    control: null,
-    what: "the header field's suggestions (spec 045 §14 A-founder-2026-11-08a item 3, AC-44): the APG combobox over the server's GET form, loaded after the LCP paint (on idle, first focus or first input), at most 4,096 B Brotli",
+    trigger: "interaction",
+    control: "#header-search-q",
+    what: "the header field's suggestions (spec 045 §5 and §14 A-founder-2026-11-08a item 3, AC-27, AC-44): the APG combobox over the server's GET form, loaded at the first pointer press, focus or input on the header field (\"only on the first focus of the field\"), at most 4,096 B Brotli, in a chunk of its own so a page load nobody types into fetches none of it (TASK-649)",
     task: "TASK-520",
     module: "src/modules/ui/search/SearchSuggest.tsx",
-    chunk: "src/modules/ui/deferred/paintChunk.ts",
+    chunk: "src/modules/ui/search/SearchSuggest.tsx",
     loader: "src/modules/ui/search/SearchSuggestLoader.tsx",
     mountedBy: "src/modules/ui/layout/HeaderSearch.tsx",
     mounts: "SearchSuggestLoader",

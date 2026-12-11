@@ -30,16 +30,19 @@
  *  - **The remembered country** (spec 004 §14 A-founder-2026-10-24a item 3, AC-80, AC-81;
  *    TASK-391): `../shop/remembered-country.ts`. On a country page an existing `fo_dest` follows
  *    the URL's country; on a country-less page with `fo_dest` set, one cached document fills the
- *    cards' reserved price boxes, the chooser links and the "Sending to" line.
+ *    cards' reserved price boxes, the chooser links and the "Sending to" line. Both act only on
+ *    an existing `fo_dest`, so the module is imported only while the cookie is set (TASK-649): a
+ *    first visit, and every Lighthouse run, fetches none of it.
  *  - **The header panels' hover and dismissal** (spec 004 §14 A-founder-2026-10-24a item 5, AC-101;
  *    TASK-384): `../layout/mega-hover.ts`. Hover intent opens a menu item's panel for a mouse;
  *    `Esc`, focus leaving and a click outside close any panel of the group, the selector's too.
- *  - **Motion 4, the sentence's shimmer.** 800 ms after load, once, unless the form was touched.
+ *  - **Motion 4, the sentence's shimmer**, retired with the sentence (TASK-386); its last lines
+ *    here, which looked for a `form[data-fo-sentence]` no page renders, left with TASK-649.
  *  - **The open phone Menu** (spec 004 §14 A-founder-2026-10-19c clause 3, AC-47; TASK-282). A tap
  *    on its scrim closes it; `Tab` and `Shift+Tab` keep focus inside it and its summary. On the
- *    page that holds `#send` (the home), Send flowers closes it and, at every
- *    width, Send flowers scrolls the sentence letter in below the sticky header and moves focus to
- *    its first choice instead of jumping to the anchor. With the module not loaded, the `<details>`
+ *    page that holds `#send` (the home), Send flowers closes it and, at every width, scrolls the
+ *    home's picker in below the sticky header and moves focus to its first choice instead of
+ *    jumping to the anchor. With the module not loaded, the `<details>`
  *    and the `#send` link work natively (the scrim is not drawn without it, `globals.css`).
  *  - **Motion 10's close half and `Esc`** for the phone Menu (spec 004 AC-47; was `MenuEscape`,
  *    TASK-195; the close, TASK-283). A click on an open Menu's summary, or `Esc` (focus back on
@@ -69,10 +72,7 @@ import { interactions } from "@/config/interactions";
 import { fillBasketCount } from "../basket/basket-count.ts";
 import { armMegaMenu } from "../layout/mega-hover.ts";
 import { startCountdown } from "../shop/countdown.ts";
-import {
-  fillRememberedCountry,
-  followUrlCountry,
-} from "../shop/remembered-country.ts";
+import { DEST_COOKIE } from "../shop/dest-cookie.ts";
 import { armMorph } from "./morph.ts";
 
 export function MotionIsland(): null {
@@ -81,9 +81,13 @@ export function MotionIsland(): null {
     // The header's basket count (spec 010 D10, AC-71), after the paint like everything here.
     fillBasketCount(d);
     // The remembered country (spec 004 item 3, AC-80, AC-81; TASK-391): the URL rule on a country
-    // page, the price and link fill on a country-less one.
-    followUrlCountry(d);
-    void fillRememberedCountry(d);
+    // page, the price and link fill on a country-less one. Both act only on an existing `fo_dest`,
+    // so the module is imported only while it is set (TASK-649): a cookieless load fetches none.
+    if (DEST_COOKIE.test(d.cookie)) {
+      void import("../shop/remembered-country.ts")
+        .then(async (remembered) => remembered.rememberCountry(d))
+        .catch(() => undefined);
+    }
     // The header panels' hover intent, Esc and click-outside (spec 004 item 5, AC-101; TASK-384).
     armMegaMenu(d);
     // The delivery countdown (spec 004 item 10, AC-110; TASK-393): one 60 s timer, only on a page
@@ -97,7 +101,6 @@ export function MotionIsland(): null {
     const closing = "data-fo-closing";
     const openMenu = "details[data-fo-menu][open]";
     let timer = 0;
-    let touched = false;
     // Motion 14 (spec 042 §5.3.1; TASK-307): the card a plain click activated, for `pageswap`.
     const morph = interactions.morph ? armMorph(d) : undefined;
 
@@ -129,7 +132,7 @@ export function MotionIsland(): null {
         return;
       }
       const link = target.closest?.("a");
-      // Send flowers on the home: the Menu closes, the letter comes in under the header and its
+      // Send flowers on the home: the Menu closes, the picker comes in under the header and its
       // first choice takes focus (with its ring) rather than the page jumping to the anchor. On any
       // other page it is a link to the home's `#send`: the next document replaces this one, and the
       // open Menu holds motion 3's pending bloom on it until then.
@@ -247,16 +250,6 @@ export function MotionIsland(): null {
         }
       }
     });
-
-    const sentence = d.querySelector("form[data-fo-sentence]");
-    if (sentence) {
-      for (const type of ["pointerdown", "focusin", "keydown"]) {
-        sentence.addEventListener(type, () => (touched = true));
-      }
-      setTimeout(() => {
-        if (!touched) sentence.setAttribute("data-fo-shimmer", "");
-      }, 800);
-    }
 
     root.setAttribute("data-fo-motion", "");
     const observer = new IntersectionObserver((entries) => {

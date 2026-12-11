@@ -29,6 +29,7 @@ import { describe, expect, it } from "vitest";
 
 import { ON_INPUT_CHUNK_MARKERS } from "../../scripts/client-js-budget.ts";
 import { AfterPaint } from "../../src/modules/ui/deferred/AfterPaint.tsx";
+import { headerSearchInputId } from "../../src/modules/ui/layout/HeaderSearch.tsx";
 import {
   DEFERRED_ISLANDS,
   type DeferredIsland,
@@ -158,20 +159,31 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
     ]);
   });
 
-  it("defers the search suggestions after the paint, mounted by the header field (spec 045 AC-44)", () => {
+  it("loads the search suggestions at the first interaction with the header field, in a chunk of their own (spec 045 §5, AC-27, AC-44; TASK-649)", () => {
     const island = DEFERRED_ISLANDS.find(
       (entry) => entry.id === "search-suggest",
     );
     expect(island).toMatchObject({
       status: "deferred",
-      trigger: "paint",
+      // Spec 045 §5: "only on the first focus of the field". A page load nobody types into
+      // fetches no suggestion byte, which is what Lighthouse's script budget counts (TASK-649).
+      trigger: "interaction",
+      control: `#${headerSearchInputId("header-search")}`,
       module: "src/modules/ui/search/SearchSuggest.tsx",
-      // One after-paint chunk with the motions: one request fewer on every page (TASK-566).
-      chunk: "src/modules/ui/deferred/paintChunk.ts",
+      // Its own chunk: in the motions' after-paint chunk it rode on every page load.
+      chunk: "src/modules/ui/search/SearchSuggest.tsx",
       loader: "src/modules/ui/search/SearchSuggestLoader.tsx",
       mountedBy: "src/modules/ui/layout/HeaderSearch.tsx",
       mounts: "SearchSuggestLoader",
     });
+    // The control is the header field the island enhances: the prefix `HeaderSearchField` uses.
+    expect(code(byPath("src/modules/ui/layout/HeaderSearch.tsx"))).toMatch(
+      /const idPrefix = "header-search";/u,
+    );
+    // And the after-paint chunk no longer carries it.
+    expect(code(byPath("src/modules/ui/deferred/paintChunk.ts"))).not.toMatch(
+      /SearchSuggest/u,
+    );
   });
 
   it("resolves the motions' entry to TASK-194's module, after the paint, mounted by the header (A-founder-2026-10-19a)", () => {
@@ -193,6 +205,24 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
     expect(deferred.map((island) => island.id)).toEqual(
       DEFERRED_ISLANDS.map((island) => island.id),
     );
+  });
+
+  it("carries no code for the retired home sentence (TASK-649)", () => {
+    // Motion 4's shimmer left with the sentence (TASK-386); its last lines rode in the after-paint
+    // chunk every page fetched. (The `#send` handler's hero-card branch is as dead since TASK-543,
+    // but taking it out moves spec 042's in-context morph measure from 396 to 411 B, over its
+    // 400 B cap: a carry-forward in docs/tasks/TASK-649.md, not a change made here.)
+    const motions = code(byPath("src/modules/ui/motion/MotionIsland.tsx"));
+    for (const gone of ["data-fo-sentence", "data-fo-shimmer"]) {
+      expect(motions).not.toContain(gone);
+      expect(
+        ALL.filter(
+          (source) =>
+            /\.tsx$/u.test(source.path) && code(source.text).includes(gone),
+        ).map((source) => source.path),
+        gone,
+      ).toEqual([]);
+    }
   });
 
   it("is the Menu enhancement's entry too: the Menu's Esc is in the motion module and in no other client module", () => {

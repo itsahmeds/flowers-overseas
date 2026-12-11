@@ -19,8 +19,10 @@
  * holding one, so no option has an interactive descendant (axe `nested-interactive`, TASK-551);
  * a click follows its `href` natively, and the listbox's `mousedown` keeps focus in the field.
  *
- * Loaded after the LCP paint by `SearchSuggestLoader` inside `<AfterPaint island="search-suggest"
- * on="paint">` (`../deferred/deferredSet.ts`), so it is never on the first screen's paint path. It
+ * Loaded at the field's first pointer press, focus or input by `SearchSuggestLoader` inside
+ * `<AfterPaint island="search-suggest" on="interaction" control="#header-search-q">`
+ * (`../deferred/deferredSet.ts`; spec 045 §5, TASK-649), so a page load nobody types into fetches
+ * none of it. Letters typed while it loads are asked for on mount (`typedWhileLoading`). It
  * imports nothing but React and the menu group's name, to stay inside its 4,096 B budget.
  */
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -109,6 +111,18 @@ function bold(text: string, q: string): ReactNode {
     <b key="b">{text.slice(at, at + q.length)}</b>,
     text.slice(at + q.length),
   ];
+}
+
+/**
+ * Whether the visitor typed into the plain field while this island was loading (it loads at the
+ * field's first focus, TASK-649): the field has focus and holds letters the server did not render.
+ * The results page's own words (`defaultValue`) are not a question, so they open no list.
+ */
+export function typedWhileLoading(
+  input: HTMLInputElement,
+  active: Element | null,
+): boolean {
+  return active === input && input.value !== input.defaultValue;
 }
 
 /** The header field, or `null` when the page has none. */
@@ -228,6 +242,7 @@ export function SearchSuggest({
     input.addEventListener("input", onInput);
     input.addEventListener("keydown", onKey);
     input.addEventListener("blur", close);
+    if (typedWhileLoading(input, document.activeElement)) onInput();
     return () => {
       window.clearTimeout(timer);
       request?.abort();

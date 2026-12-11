@@ -26,13 +26,16 @@ import {
   pricesDocuments,
   rememberedPricesView,
 } from "../../src/modules/catalog/remembered-prices.ts";
+import { DEST_COOKIE as DEST_COOKIE_ONLY } from "../../src/modules/ui/shop/dest-cookie.ts";
 import {
   DEST_COOKIE,
   DEST_COOKIE_ATTRIBUTES,
   type PricesDocumentBody,
+  REMEMBERED_COUNTRY_MARK,
   applyPrices,
   fillRememberedCountry,
   followUrlCountry,
+  rememberCountry,
 } from "../../src/modules/ui/shop/remembered-country.ts";
 
 /* -------------------------------------------------------------------------- */
@@ -440,6 +443,76 @@ describe("the prices route (AC-80)", () => {
       expect((await answer(locale, iso2)).status, `${locale}/${iso2}`).toBe(
         404,
       );
+    }
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Off the page load (TASK-649): the motions import it only while `fo_dest`   */
+/* is set, so a cookieless load (Lighthouse's, the e2e's) fetches no byte.    */
+/* -------------------------------------------------------------------------- */
+
+describe("the remembered country is off every cookieless page load (TASK-649)", () => {
+  const ROOT = resolve(import.meta.dirname, "../..");
+  const motions = readFileSync(
+    resolve(ROOT, "src/modules/ui/motion/MotionIsland.tsx"),
+    "utf8",
+  )
+    .replace(/\/\*[\s\S]*?\*\//gu, "")
+    .replace(/(^|[^:])\/\/.*$/gmu, "$1");
+
+  it("is imported by the motions dynamically, behind the cookie's own pattern, and never statically", () => {
+    expect(motions).not.toMatch(
+      /^\s*import\s[^;]*from\s+["'][^"']*remembered-country(?:\.ts)?["']/mu,
+    );
+    expect(motions).toMatch(
+      /if \(DEST_COOKIE\.test\(d\.cookie\)\) \{\s*void import\("\.\.\/shop\/remembered-country\.ts"\)/u,
+    );
+    expect(motions).toMatch(
+      /^import \{ DEST_COOKIE \} from "\.\.\/shop\/dest-cookie\.ts";$/mu,
+    );
+  });
+
+  it("reads the same pattern the island reads: one regular expression, not two", () => {
+    expect(DEST_COOKIE).toBe(DEST_COOKIE_ONLY);
+    expect(DEST_COOKIE.test("a=1; fo_dest=pl")).toBe(true);
+    expect(DEST_COOKIE.test("fo_dest_x=pl")).toBe(false);
+  });
+
+  it("rememberCountry marks its chunk, follows the URL and fills, in that order", async () => {
+    performance.clearMarks(REMEMBERED_COUNTRY_MARK);
+    // A country page with another remembered country: the URL wins, and no request is made.
+    const { d, writes } = fakeDocument("PL", "fo_dest=de");
+    const calls: string[] = [];
+    await rememberCountry(d, (url) => {
+      calls.push(url);
+      return Promise.resolve(new Response("{}"));
+    });
+    expect(writes).toStrictEqual([`fo_dest=pl${DEST_COOKIE_ATTRIBUTES}`]);
+    expect(calls).toStrictEqual([]);
+    expect(performance.getEntriesByName(REMEMBERED_COUNTRY_MARK)).toHaveLength(
+      1,
+    );
+
+    // A country-less page: the fill asks the one document.
+    const original = globalThis.location;
+    Object.defineProperty(globalThis, "location", {
+      value: { pathname: "/en/flowers/roses" },
+      configurable: true,
+    });
+    try {
+      const other = fakeDocument("", "fo_dest=pl");
+      await rememberCountry(other.d, (url) => {
+        calls.push(url);
+        return Promise.resolve(Response.json(BODY));
+      });
+      expect(calls).toStrictEqual([`${PRICES_ROUTE_PREFIX}/en/pl`]);
+      expect(hrefOf(other.root, 0)).toBe("/en/poland/flowers/roses");
+    } finally {
+      Object.defineProperty(globalThis, "location", {
+        value: original,
+        configurable: true,
+      });
     }
   });
 });

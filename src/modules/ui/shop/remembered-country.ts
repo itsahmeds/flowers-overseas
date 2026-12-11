@@ -3,9 +3,10 @@
  * URL rule on country pages (spec 004 §14 A-founder-2026-10-24a item 3, "Rendering", AC-80,
  * AC-81; TASK-391).
  *
- * Called by the header's motion module after the LCP paint (`../motion/MotionIsland.tsx`, the
- * deferred set's `motions` entry), so it adds no island and no request to the page load: the one
- * request it makes is after the paint, and only with `fo_dest` set on a country-less page. The
+ * Imported by the header's motion module after the LCP paint (`../motion/MotionIsland.tsx`, the
+ * deferred set's `motions` entry), and only while `fo_dest` is set (TASK-649), so it adds no
+ * island and no byte to a cookieless page load: its chunk and the one request it makes come after
+ * the paint, the request only with `fo_dest` set on a country-less page. The
  * server HTML is the same for everyone and is never read differently because of the cookie.
  *
  * **Which page is which** is the header's own answer: `data-fo-mega-context` holds the route's
@@ -35,8 +36,16 @@
 import { PRICES_ROUTE_PREFIX } from "@/config/commerce";
 import { CHOOSER_LINK_REL } from "@/modules/seo/client";
 
-/** `fo_dest` as the chooser writes it (a lowercase ISO code), anywhere in `document.cookie`. */
-export const DEST_COOKIE = /(?:^|;\s*)fo_dest=([a-z]{2})(?:;|$)/;
+import { DEST_COOKIE } from "./dest-cookie.ts";
+
+export { DEST_COOKIE } from "./dest-cookie.ts";
+
+/**
+ * The `performance.mark` this module records when the motions load it: the one literal its lazy
+ * chunk alone carries, by which `budget:client-js` leaves the chunk out of a cookieless page load
+ * (`REMEMBERED_COUNTRY_MARKER`, TASK-649) and a browser trace can find it.
+ */
+export const REMEMBERED_COUNTRY_MARK = "fo:deferred:remembered-country";
 
 /** What follows `fo_dest={iso2}` when the URL rule rewrites it: `destCookieHeader()`'s attributes. */
 export const DEST_COOKIE_ATTRIBUTES =
@@ -187,6 +196,20 @@ export function applyPrices(d: Document, body: PricesDocumentBody): void {
   for (const label of d.querySelectorAll("[data-fo-selector-label]")) {
     label.textContent = body.sendingTo;
   }
+}
+
+/**
+ * What the motions run once they have imported this module, which they do only while `fo_dest`
+ * is set (`../motion/MotionIsland.tsx`; TASK-649): the URL rule first, then the fill, as they
+ * did when both were called in place.
+ */
+export async function rememberCountry(
+  d: Document,
+  load: (url: string) => Promise<Response> = fetch,
+): Promise<void> {
+  performance.mark(REMEMBERED_COUNTRY_MARK);
+  followUrlCountry(d);
+  await fillRememberedCountry(d, load);
 }
 
 /** The fill (AC-80): one request after the paint, only with `fo_dest` on a country-less page. */

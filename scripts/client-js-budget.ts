@@ -628,9 +628,21 @@ export const SAVED_OFFER_NOTE_MARKER: string =
   "missing:saved-offer-note";
 
 /**
+ * The remembered country's chunk, by the `performance.mark` literal it alone carries
+ * (`REMEMBERED_COUNTRY_MARK` in `src/modules/ui/shop/remembered-country.ts`; written out here
+ * because this script runs under plain `node`, which cannot resolve that module's `@/` imports,
+ * and pinned equal by `tests/unit/client-js-budget.test.ts`). The motions import it only while
+ * `fo_dest` is set (TASK-649), so a cookieless page load, Lighthouse's and the e2e's, never
+ * fetches it.
+ */
+export const REMEMBERED_COUNTRY_MARKER = "fo:deferred:remembered-country";
+
+/**
  * The chunk markers a page load never fetches: `ON_INPUT_CHUNK_MARKERS`, plus
  *
  *  - the saved-offer note's, which waits for a cookie no measured load carries (TASK-566);
+ *  - the remembered country's, which waits for `fo_dest`, which no measured load carries either
+ *    (TASK-649);
  *  - the consent island's while nothing needs consent, read from the same environment the build
  *    saw (`consentSources()`, the reader the locale layout uses), so a consent-active build is
  *    charged the island (TASK-279);
@@ -647,6 +659,7 @@ export function onInputChunkMarkers(
   return [
     ...ON_INPUT_CHUNK_MARKERS,
     SAVED_OFFER_NOTE_MARKER,
+    REMEMBERED_COUNTRY_MARKER,
     ...(consentPrompt(consentSources(env)) ? [] : [CONSENT_ISLAND_MARKER]),
     ...(pageLocale !== undefined && languageOffer(pageLocale).length === 0
       ? [LANGUAGE_POPUP_MARKER]

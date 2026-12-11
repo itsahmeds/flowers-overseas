@@ -105,6 +105,7 @@ import {
   CONSENT_ISLAND_MARKER,
   LANGUAGE_POPUP_MARKER,
   onInputChunkMarkers,
+  REMEMBERED_COUNTRY_MARKER,
   SAVED_OFFER_NOTE_MARKER,
   pageLocaleOf,
   measurePages,
@@ -125,6 +126,7 @@ import {
   regressions,
 } from "../../scripts/client-js-budget.ts";
 import { forwardedHeaders } from "../../scripts/seo/brotli-origin.ts";
+import { REMEMBERED_COUNTRY_MARK } from "../../src/modules/ui/shop/remembered-country.ts";
 import { LOCALES } from "../../src/config/locales.ts";
 import {
   localeRegistryOf,
@@ -954,8 +956,9 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     ).toEqual([]);
   });
 
-  it("marks the consent settings panel and the GA4 chunk as on-input (no interaction island today)", () => {
+  it("marks the search suggestions (an interaction island since TASK-649), the consent settings panel and the GA4 chunk as on-input", () => {
     expect(ON_INPUT_CHUNK_MARKERS).toEqual([
+      "fo:deferred:search-suggest",
       "data-fo-consent-panel",
       "fo:analytics:deferred",
     ]);
@@ -964,9 +967,11 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
   it("adds the consent island's mark exactly while nothing needs consent (TASK-279)", () => {
     expect(CONSENT_ISLAND_MARKER).toBe("fo:consent:island");
     expect(onInputChunkMarkers({})).toEqual([
+      "fo:deferred:search-suggest",
       "data-fo-consent-panel",
       "fo:analytics:deferred",
       "data-fo-saved-offer-note",
+      "fo:deferred:remembered-country",
       "fo:consent:island",
     ]);
     // A malformed id loads no tag (`ga4MeasurementId`), so nothing needs consent.
@@ -975,15 +980,18 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     ).toEqual([
       ...ON_INPUT_CHUNK_MARKERS,
       "data-fo-saved-offer-note",
+      "fo:deferred:remembered-country",
       "fo:consent:island",
     ]);
     // The consent-active build: the sheet asks on load, so its chunk is page-load again.
     expect(
       onInputChunkMarkers({ NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE }),
     ).toEqual([
+      "fo:deferred:search-suggest",
       "data-fo-consent-panel",
       "fo:analytics:deferred",
       "data-fo-saved-offer-note",
+      "fo:deferred:remembered-country",
     ]);
   });
 
@@ -997,6 +1005,18 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     expect(ON_INPUT_CHUNK_MARKERS).not.toContain(SAVED_OFFER_NOTE_MARKER);
   });
 
+  it("never charges the remembered country's chunk: the motions import it only while `fo_dest` is set, which no measured load carries (TASK-649)", () => {
+    expect(REMEMBERED_COUNTRY_MARKER).toBe(REMEMBERED_COUNTRY_MARK);
+    expect(REMEMBERED_COUNTRY_MARKER).toBe("fo:deferred:remembered-country");
+    for (const env of [{}, { NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE }]) {
+      expect(onInputChunkMarkers(env, "en")).toContain(
+        REMEMBERED_COUNTRY_MARKER,
+      );
+      expect(onInputChunkMarkers(env)).toContain(REMEMBERED_COUNTRY_MARKER);
+    }
+    expect(ON_INPUT_CHUNK_MARKERS).not.toContain(REMEMBERED_COUNTRY_MARKER);
+  });
+
   it("adds the language popup's marker exactly on a page with nothing to offer (TASK-280)", async () => {
     expect(LANGUAGE_POPUP_MARKER).toBe("data-fo-language-popup");
     const active = { NEXT_PUBLIC_GA4_MEASUREMENT_ID: GA4_FIXTURE };
@@ -1004,9 +1024,11 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     await withLocaleRegistry(englishOnly, () => {
       for (const locale of ["en", "en-gb", "de", "pl"]) {
         expect(onInputChunkMarkers(active, locale), locale).toEqual([
+          "fo:deferred:search-suggest",
           "data-fo-consent-panel",
           "fo:analytics:deferred",
           "data-fo-saved-offer-note",
+          "fo:deferred:remembered-country",
           "data-fo-language-popup",
         ]);
       }
@@ -1015,24 +1037,30 @@ describe("lazy candidates from Turbopack's loader stubs (TASK-376)", () => {
     // is page-load everywhere and charged to every page.
     for (const locale of ["en", "en-gb", "de", "pl"]) {
       expect(onInputChunkMarkers(active, locale), locale).toEqual([
+        "fo:deferred:search-suggest",
         "data-fo-consent-panel",
         "fo:analytics:deferred",
         "data-fo-saved-offer-note",
+        "fo:deferred:remembered-country",
       ]);
     }
     // No locale to judge by: the popup stays charged (an over-count, never an under-count).
     expect(onInputChunkMarkers(active)).toEqual([
+      "fo:deferred:search-suggest",
       "data-fo-consent-panel",
       "fo:analytics:deferred",
       "data-fo-saved-offer-note",
+      "fo:deferred:remembered-country",
     ]);
     // `de` shown: every page offers a language, so the popup's loader mounts and it is page-load.
     await withLocaleRegistry(deShown, () => {
       for (const locale of ["en", "de"]) {
         expect(onInputChunkMarkers(active, locale), locale).toEqual([
+          "fo:deferred:search-suggest",
           "data-fo-consent-panel",
           "fo:analytics:deferred",
           "data-fo-saved-offer-note",
+          "fo:deferred:remembered-country",
         ]);
       }
     });

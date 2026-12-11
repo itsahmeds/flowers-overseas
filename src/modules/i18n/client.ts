@@ -17,64 +17,16 @@
  * `src/config/currencies-client.data.ts` (the exponent). `tests/unit/i18n-client-money.test.ts`
  * holds the mirrors to their sources and this `formatMoney` to the barrel's, string for string.
  * `eslint/modules.js` lets another module import `client.ts` as it lets it import `index.ts`.
+ *
+ * **Re-exports only** (TASK-649). The delivery countdown imports `formatDuration` from here into
+ * the after-paint chunk every page fetches, and while `formatMoney` lived in this file it rode
+ * along with the money formatter and the currency table (~0.65 KB Brotli) on pages that format no
+ * money in the browser. With each function in its own file and this one a pure barrel, Turbopack
+ * follows a named import to the file that defines it (`turbopackInferModuleSideEffects`), so a
+ * caller loads what it names. Add a function to its own file and re-export it here.
  */
-import { CURRENCY_EXPONENTS_CLIENT } from "../../config/currencies-client.data.ts";
-import { FORMATTING_TAGS_CLIENT } from "../../config/locales-client.data.ts";
-
-import { type FormatMoneyOptions, formatMinorMoney } from "./money-format.ts";
-import { formatDuration as formatDurationIn } from "./time-format.ts";
-
+export { type ClientMoney, formatMoney } from "./client-money.ts";
+export { formatDuration } from "./client-duration.ts";
 export { isoDayIn } from "./time-format.ts";
 
 export type { FormatMoneyOptions } from "./money-format.ts";
-
-/** Integer minor units and an ISO currency: the barrel's `Money`, restated without zod. */
-export interface ClientMoney {
-  readonly amountMinor: number | bigint;
-  readonly currency: string;
-}
-
-/**
- * `money` in `locale`'s format, exactly as the barrel's `formatMoney` renders it. Throws on a
- * non-integer amount, an unknown currency or an unknown locale, as the barrel's does.
- */
-export function formatMoney(
-  money: ClientMoney,
-  locale: string,
-  opts: FormatMoneyOptions = {},
-): string {
-  if (
-    typeof money.amountMinor !== "bigint" &&
-    !Number.isSafeInteger(money.amountMinor)
-  ) {
-    throw new Error("formatMoney: amountMinor must be an integer");
-  }
-  const exponent = CURRENCY_EXPONENTS_CLIENT[money.currency];
-  if (exponent === undefined) {
-    throw new Error(`formatMoney: unknown currency ${money.currency}`);
-  }
-  const tag = FORMATTING_TAGS_CLIENT[locale];
-  if (tag === undefined) {
-    throw new Error(`formatMoney: unknown locale ${locale}`);
-  }
-  return formatMinorMoney(
-    tag,
-    money.currency,
-    money.amountMinor,
-    exponent,
-    opts,
-  );
-}
-
-/**
- * `minutes` as a short duration in `locale`'s words, exactly as the barrel's `formatDuration`
- * renders it (the delivery countdown, spec 004 §14 A-founder-2026-10-24a item 10). Throws on an
- * unknown locale, as `formatMoney` does.
- */
-export function formatDuration(minutes: number, locale: string): string {
-  const tag = FORMATTING_TAGS_CLIENT[locale];
-  if (tag === undefined) {
-    throw new Error(`formatDuration: unknown locale ${locale}`);
-  }
-  return formatDurationIn(minutes, tag);
-}
