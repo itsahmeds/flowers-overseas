@@ -29,10 +29,9 @@ import {
   type CountryConfig,
   type CountryIso2,
   deliveryDatesOpen,
-  destinationStateKey,
 } from "../../../config/countries.ts";
 import type { LocaleCode } from "../../../config/locales.ts";
-import { corridorLinkHref } from "../../geo";
+import { corridorLinkHref, destinationStateKey } from "../../geo";
 import { sortBy } from "../../i18n";
 
 /**

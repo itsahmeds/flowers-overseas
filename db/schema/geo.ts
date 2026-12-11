@@ -127,8 +127,11 @@ export const country = pgTable(
     currencyCode: text("currency_code")
       .notNull()
       .references(() => currency.code, { onDelete: "restrict" }),
-    /** Basis points: VAT stays an integer (`plan/12` §2). */
-    vatRateBp: integer("vat_rate_bp").notNull(),
+    /**
+     * Basis points: VAT stays an integer (`plan/12` §2). Null while no rate has been agreed for a
+     * country with no supply model (`0073`, spec 051 §5.1): "not set", entered at go-live.
+     */
+    vatRateBp: integer("vat_rate_bp"),
     ianaZone: text("iana_zone").notNull(),
     /** Local wall-clock time, evaluated in `ianaZone` by spec 009 (`plan/03` §10). */
     sameDayCutoffLocal: time("same_day_cutoff_local"),

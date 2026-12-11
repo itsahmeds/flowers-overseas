@@ -131,18 +131,20 @@ const SlugsSchema = z
 
 /**
  * The regions the all-destinations hub groups its destinations into, **in the order the hub
- * renders them** (founder ruling 2026-09-15 (b), recorded in `docs/decisions-log.md`:
- * Central Europe DE·NL·PL · Western and Southern Europe FR·ES·IT · South-eastern Europe RO;
- * `docs/design/wireframes/all-destinations-desktop.dc.html`).
+ * renders them** (spec 051 §2.6, AC-1; decision `docs/decisions/2026-12-11-destination-regions.md`):
+ * the UN M49 sub-regions, with Cyprus in Southern Europe as EU publications place it and M49's
+ * "Eastern Europe" labelled "Central and Eastern Europe". They replace the three groups of the
+ * founder's ruling of 2026-09-15 (b), which were drawn for seven destinations.
  *
  * A region is **country data**, so it lives on the registry row rather than in the hub: an eighth
  * destination cannot be added without saying where in Europe it is, and the hub then groups it
  * with no template edit (spec 007 AC-7's "a new country is data").
  */
 export const countryRegions = [
-  "centralEurope",
-  "westernSouthernEurope",
-  "southEasternEurope",
+  "westernEurope",
+  "northernEurope",
+  "southernEurope",
+  "centralEasternEurope",
 ] as const;
 
 export type CountryRegion = (typeof countryRegions)[number];
@@ -155,9 +157,10 @@ export type CountryRegion = (typeof countryRegions)[number];
  * next person who runs the check. It is the same rule `nameKey` and `citiesKey` follow above.
  */
 const REGION_HEADING_KEYS: Readonly<Record<CountryRegion, string>> = {
-  centralEurope: "destinationsHub.region.centralEurope",
-  westernSouthernEurope: "destinationsHub.region.westernSouthernEurope",
-  southEasternEurope: "destinationsHub.region.southEasternEurope",
+  westernEurope: "destinationsHub.region.westernEurope",
+  northernEurope: "destinationsHub.region.northernEurope",
+  southernEurope: "destinationsHub.region.southernEurope",
+  centralEasternEurope: "destinationsHub.region.centralEasternEurope",
 };
 
 export function regionHeadingKey(region: CountryRegion): string {
@@ -323,9 +326,10 @@ export const CountryRegistrySchema = z
   });
 
 /**
- * The seven Phase 0 destinations, in the order the canvas's destinations grid draws them
- * (`docs/design/homepage-v1/homepage-desktop.dc.html`): Poland first as the delivering
- * destination, then the six guide countries of spec 004 §13 Q12.
+ * The destinations: the seven Phase 0 destinations first, in the order the canvas's destinations
+ * grid drew them (`docs/design/homepage-v1/homepage-desktop.dc.html`; Poland, then the six guide
+ * countries of spec 004 §13 Q12), then the 21 of spec 051. File order decides nothing a reader
+ * sees: lists sort by `sortWeight`, then by the translated name.
  *
  * Slugs are `plan/02` §4.1/§4.2's forms, ASCII-folded (`rumaenien`, `wlochy`). The Polish
  * `holandia` and German `rumaenien` are the high-intent search forms rather than the formal
@@ -335,7 +339,7 @@ export const CountryRegistrySchema = z
 const countries = [
   {
     iso2: "PL",
-    region: "centralEurope",
+    region: "centralEasternEurope",
     status: "live",
     nameKey: "destinations.pl.name",
     inKey: "destinations.pl.in",
@@ -355,7 +359,7 @@ const countries = [
   },
   {
     iso2: "DE",
-    region: "centralEurope",
+    region: "westernEurope",
     status: "demo",
     nameKey: "destinations.de.name",
     inKey: "destinations.de.in",
@@ -371,7 +375,7 @@ const countries = [
   },
   {
     iso2: "FR",
-    region: "westernSouthernEurope",
+    region: "westernEurope",
     status: "demo",
     nameKey: "destinations.fr.name",
     inKey: "destinations.fr.in",
@@ -382,7 +386,7 @@ const countries = [
   },
   {
     iso2: "ES",
-    region: "westernSouthernEurope",
+    region: "southernEurope",
     status: "demo",
     nameKey: "destinations.es.name",
     inKey: "destinations.es.in",
@@ -393,7 +397,7 @@ const countries = [
   },
   {
     iso2: "IT",
-    region: "westernSouthernEurope",
+    region: "southernEurope",
     status: "demo",
     nameKey: "destinations.it.name",
     inKey: "destinations.it.in",
@@ -404,7 +408,7 @@ const countries = [
   },
   {
     iso2: "RO",
-    region: "southEasternEurope",
+    region: "centralEasternEurope",
     status: "demo",
     nameKey: "destinations.ro.name",
     inKey: "destinations.ro.in",
@@ -420,7 +424,7 @@ const countries = [
   },
   {
     iso2: "NL",
-    region: "centralEurope",
+    region: "westernEurope",
     status: "demo",
     nameKey: "destinations.nl.name",
     inKey: "destinations.nl.in",
@@ -433,6 +437,302 @@ const countries = [
     sortWeight: 0,
     corridorPagePublished: true,
     guidePublished: true,
+  },
+  // Spec 051 (AC-1; TASK-658): the other EU member states and the United Kingdom, as guide and
+  // waiting-list destinations. `demo`, no pricing record (a guide-only destination is the absence
+  // of one, `src/config/catalogue/prices.data.ts`), no cities, no operations; slugs are Appendix
+  // C's binding data. `guidePublished` stays false until each guide's checking pass (§12), and the
+  // admin's switch owns it after the cutover.
+  {
+    iso2: "AT",
+    region: "westernEurope",
+    status: "demo",
+    nameKey: "destinations.at.name",
+    inKey: "destinations.at.in",
+    slugs: {
+      en: "austria",
+      "en-gb": "austria",
+      de: "oesterreich",
+      pl: "austria",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "BE",
+    region: "westernEurope",
+    status: "demo",
+    nameKey: "destinations.be.name",
+    inKey: "destinations.be.in",
+    slugs: { en: "belgium", "en-gb": "belgium", de: "belgien", pl: "belgia" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "BG",
+    region: "centralEasternEurope",
+    status: "demo",
+    nameKey: "destinations.bg.name",
+    inKey: "destinations.bg.in",
+    slugs: {
+      en: "bulgaria",
+      "en-gb": "bulgaria",
+      de: "bulgarien",
+      pl: "bulgaria",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "HR",
+    region: "southernEurope",
+    status: "demo",
+    nameKey: "destinations.hr.name",
+    inKey: "destinations.hr.in",
+    slugs: {
+      en: "croatia",
+      "en-gb": "croatia",
+      de: "kroatien",
+      pl: "chorwacja",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "CY",
+    region: "southernEurope",
+    status: "demo",
+    nameKey: "destinations.cy.name",
+    inKey: "destinations.cy.in",
+    slugs: { en: "cyprus", "en-gb": "cyprus", de: "zypern", pl: "cypr" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "CZ",
+    region: "centralEasternEurope",
+    status: "demo",
+    nameKey: "destinations.cz.name",
+    inKey: "destinations.cz.in",
+    slugs: {
+      en: "czech-republic",
+      "en-gb": "czech-republic",
+      de: "tschechien",
+      pl: "czechy",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "DK",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.dk.name",
+    inKey: "destinations.dk.in",
+    slugs: { en: "denmark", "en-gb": "denmark", de: "daenemark", pl: "dania" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "EE",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.ee.name",
+    inKey: "destinations.ee.in",
+    slugs: { en: "estonia", "en-gb": "estonia", de: "estland", pl: "estonia" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "FI",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.fi.name",
+    inKey: "destinations.fi.in",
+    slugs: {
+      en: "finland",
+      "en-gb": "finland",
+      de: "finnland",
+      pl: "finlandia",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "GR",
+    region: "southernEurope",
+    status: "demo",
+    nameKey: "destinations.gr.name",
+    inKey: "destinations.gr.in",
+    slugs: {
+      en: "greece",
+      "en-gb": "greece",
+      de: "griechenland",
+      pl: "grecja",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "HU",
+    region: "centralEasternEurope",
+    status: "demo",
+    nameKey: "destinations.hu.name",
+    inKey: "destinations.hu.in",
+    slugs: { en: "hungary", "en-gb": "hungary", de: "ungarn", pl: "wegry" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "IE",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.ie.name",
+    inKey: "destinations.ie.in",
+    slugs: { en: "ireland", "en-gb": "ireland", de: "irland", pl: "irlandia" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "LV",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.lv.name",
+    inKey: "destinations.lv.in",
+    slugs: { en: "latvia", "en-gb": "latvia", de: "lettland", pl: "lotwa" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "LT",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.lt.name",
+    inKey: "destinations.lt.in",
+    slugs: {
+      en: "lithuania",
+      "en-gb": "lithuania",
+      de: "litauen",
+      pl: "litwa",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "LU",
+    region: "westernEurope",
+    status: "demo",
+    nameKey: "destinations.lu.name",
+    inKey: "destinations.lu.in",
+    slugs: {
+      en: "luxembourg",
+      "en-gb": "luxembourg",
+      de: "luxemburg",
+      pl: "luksemburg",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "MT",
+    region: "southernEurope",
+    status: "demo",
+    nameKey: "destinations.mt.name",
+    inKey: "destinations.mt.in",
+    slugs: { en: "malta", "en-gb": "malta", de: "malta", pl: "malta" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "PT",
+    region: "southernEurope",
+    status: "demo",
+    nameKey: "destinations.pt.name",
+    inKey: "destinations.pt.in",
+    slugs: {
+      en: "portugal",
+      "en-gb": "portugal",
+      de: "portugal",
+      pl: "portugalia",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "SK",
+    region: "centralEasternEurope",
+    status: "demo",
+    nameKey: "destinations.sk.name",
+    inKey: "destinations.sk.in",
+    slugs: {
+      en: "slovakia",
+      "en-gb": "slovakia",
+      de: "slowakei",
+      pl: "slowacja",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "SI",
+    region: "southernEurope",
+    status: "demo",
+    nameKey: "destinations.si.name",
+    inKey: "destinations.si.in",
+    slugs: {
+      en: "slovenia",
+      "en-gb": "slovenia",
+      de: "slowenien",
+      pl: "slowenia",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "SE",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.se.name",
+    inKey: "destinations.se.in",
+    slugs: { en: "sweden", "en-gb": "sweden", de: "schweden", pl: "szwecja" },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
+  },
+  {
+    iso2: "GB",
+    region: "northernEurope",
+    status: "demo",
+    nameKey: "destinations.gb.name",
+    inKey: "destinations.gb.in",
+    slugs: {
+      en: "united-kingdom",
+      "en-gb": "united-kingdom",
+      de: "grossbritannien",
+      pl: "wielka-brytania",
+    },
+    sortWeight: 0,
+    corridorPagePublished: false,
+    guidePublished: false,
   },
 ] as const;
 
@@ -766,19 +1066,11 @@ export function anyDeliveryDatesOpen(): boolean {
   return activeCountries().some((country) => deliveryDatesOpen(country.iso2));
 }
 
-/**
- * The state message the destinations grid prints for a destination — the canvas's two states, as
- * keys rather than as a branch on a literal in a component: "Delivering now" only where delivery
- * dates are open (`deliveryDatesOpen()`, a signed florist behind it), "Guide · not delivering yet"
- * for everything else. Not `status === "live"`: that is the registry label, true for Poland while
- * no florist is signed, and it printed "Delivering now" on a home where nobody can order (PR 174,
- * the live crawl, 2026-10-04). Same predicate as the rest of the site's "You cannot order yet".
+/*
+ * The state word a list prints for a destination is `destinationStateKey()` in
+ * `src/modules/geo/destination-state.ts` (spec 051 A-orchestrator-2026-12-11a item 1): it reads
+ * the pricing records, which this file cannot import without a load-time cycle.
  */
-export function destinationStateKey(country: CountryConfig): string {
-  return deliveryDatesOpen(country.iso2)
-    ? "destinations.state.deliveringNow"
-    : "destinations.state.guideNotDelivering";
-}
 
 /**
  * Spec 002 §5.1 `country` columns **that exist in Phase 0**, in declaration order. The rest of

@@ -70,12 +70,13 @@
  *
  * ## Destinations
  *
- * The destination set is `src/config/countries.ts`'s `live` and `demo` countries, cross-checked at
- * module load: a destination with no pricing record is a **parse error** here, and a pricing
- * record for a country that is not a destination is too. `plan/10` §2.1 lists eight seeded
- * countries including the UK, while spec 004's registry carries seven destinations (the UK is the
- * first *buyer* market, ADR-0002, and is not a place we deliver to) — the seven are the authority,
- * because a price row for a country that cannot be chosen as a destination would price nothing.
+ * The destination set is `src/config/countries.ts`'s, cross-checked at module load (spec 051 §2.1
+ * bullet 3, AC-3; `assertPricingCoversRegistry`): every **`live`** destination has a pricing
+ * record, and every pricing record names a registry destination; either fault is a **parse
+ * error** here. A `demo` destination with no record is a **guide-only destination** (the 21 of
+ * spec 051): nothing is priced or saleable there, so `shopRootExists()` is false for it and every
+ * builder answers "nothing here" through that predicate. "Guide-only" is not a field: it is the
+ * absence of a record, so pricing a country is adding its record, with no other change.
  */
 import { COUNTRIES } from "../countries.ts";
 
@@ -356,38 +357,67 @@ const destinationPricing = [
   },
 ] as const;
 
+/** What the cross-check reads of a registry destination. */
+export interface PricingRegistryDestination {
+  readonly iso2: string;
+  readonly status: string;
+}
+
 /**
- * Parsed at module load, and cross-checked against `src/config/countries.ts`: the destinations
- * that can be chosen (`live` or `demo`) and the destinations that are priced are the same set, or
- * this module throws on first import rather than at request time.
+ * The cross-check between a registry and its pricing records (spec 051 §2.1 bullet 3, AC-3):
+ * throws, naming every code at fault, when a `live` destination has no record or a record names a
+ * code the registry does not hold. A `demo` (or `disabled`) destination without a record is
+ * allowed: that is a guide-only destination. Exported so `tests/unit/destination-pricing.test.ts`
+ * can run it over fixture registries; the module runs it once, at load, over the committed pair.
  */
-export const DESTINATION_PRICING: readonly DestinationPricing[] =
-  DestinationPricingRegistrySchema.parse(destinationPricing);
-
-/** The destinations a price may be authored for: `plan/10` §2.1's seeded set, minus the UK. */
-export const PRICED_DESTINATIONS: readonly string[] = COUNTRIES.filter(
-  (country) => country.status === "live" || country.status === "demo",
-).map((country) => country.iso2);
-
-{
-  const priced = new Set(
-    DESTINATION_PRICING.map((destination) => destination.countryIso2),
-  );
-  const missing = PRICED_DESTINATIONS.filter((iso2) => !priced.has(iso2));
-  const unknown = [...priced].filter(
-    (iso2) => !PRICED_DESTINATIONS.includes(iso2),
-  );
+export function assertPricingCoversRegistry(
+  registry: readonly PricingRegistryDestination[],
+  pricing: readonly Pick<DestinationPricing, "countryIso2">[],
+): void {
+  const priced = new Set(pricing.map((record) => record.countryIso2));
+  const destinations = new Set(registry.map((country) => country.iso2));
+  const missing = registry
+    .filter((country) => country.status === "live" && !priced.has(country.iso2))
+    .map((country) => country.iso2);
+  const unknown = [...priced].filter((iso2) => !destinations.has(iso2));
   if (missing.length > 0 || unknown.length > 0) {
     throw new Error(
       `src/config/catalogue/prices.data.ts and src/config/countries.ts disagree about the destination set: ${
-        missing.length > 0 ? `unpriced destinations ${missing.join(", ")}` : ""
+        missing.length > 0
+          ? `live destinations with no pricing record ${missing.join(", ")}`
+          : ""
       }${missing.length > 0 && unknown.length > 0 ? "; " : ""}${
         unknown.length > 0
-          ? `priced non-destinations ${unknown.join(", ")}`
+          ? `pricing records for non-destinations ${unknown.join(", ")}`
           : ""
       }`,
     );
   }
+}
+
+/**
+ * Parsed at module load, and cross-checked against `src/config/countries.ts`
+ * (`assertPricingCoversRegistry`), so a fault throws on first import rather than at request time.
+ */
+export const DESTINATION_PRICING: readonly DestinationPricing[] =
+  DestinationPricingRegistrySchema.parse(destinationPricing);
+
+assertPricingCoversRegistry(COUNTRIES, DESTINATION_PRICING);
+
+/**
+ * The destinations with a pricing record, in registry order: the set every price row, price file
+ * and seeded demo shop is built for. A guide-only destination (no record) is not in it.
+ */
+export const PRICED_DESTINATIONS: readonly string[] = COUNTRIES.filter(
+  (country) =>
+    DESTINATION_PRICING.some(
+      (destination) => destination.countryIso2 === country.iso2,
+    ),
+).map((country) => country.iso2);
+
+/** True when the destination has a pricing record (false for a guide-only destination). */
+export function hasDestinationPricing(iso2: string): boolean {
+  return PRICED_DESTINATIONS.includes(iso2);
 }
 
 const byIso2 = new Map<string, DestinationPricing>(
