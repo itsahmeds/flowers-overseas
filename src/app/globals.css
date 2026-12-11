@@ -781,6 +781,24 @@
     translate: 0 100%;
     visibility: hidden;
   }
+
+  /*
+   * The price's held edge (TASK-677, finding FONT-2): the unseen copy of the amount that sizes its
+   * cell. Set in the display stack's metric-matched fallback faces only (the list the deferred
+   * footer sign-off uses), so its width is the same before and after Fraunces swaps in, and with
+   * the room Fraunces takes over them: 0.03em more tracking per character (CI, 23 px: Fraunces
+   * was 7.0 px wider over "PLN 239.00" and "239,00 PLN", 6.0 px over "239,00 zł"), so the
+   * swapped-in price still ends about 12 px, the bar's gap, before the action.
+   */
+  & [data-fo-action-bar-hold] {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    white-space: nowrap;
+    font-family:
+      "displayFont Fallback", "Fraunces Fallback Liberation", "Iowan Old Style",
+      Georgia, serif;
+    letter-spacing: calc(var(--tracking-display) + 0.03em);
+  }
 }
 
 /*

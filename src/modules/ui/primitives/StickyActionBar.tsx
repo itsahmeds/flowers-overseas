@@ -17,7 +17,8 @@
  *  - **the consent sheet never covers the action**: while a bar is on the page the sheet stands on
  *    top of it rather than over it;
  *  - **CLS 0**: it is `position: fixed` and hides by a transform (`hidden`), so showing or hiding
- *    it moves nothing.
+ *    it moves nothing; and the price's width is held at its fallback width plus Fraunces' room, so
+ *    the display face swapping in moves nothing either (TASK-677).
  *
  * **It repeats, it never replaces.** Every action in it has a twin in the page's flow, or is an
  * in-page link to one (`#send`, `#buy`), so with JavaScript off nothing is lost. A price in it is
@@ -105,7 +106,26 @@ export function StickyActionBar({
         {price.caption === undefined ? null : (
           <small className="text-ink-subtle text-xs">{price.caption}</small>
         )}
-        <strong className="display num text-md">{price.amount}</strong>
+        {/* The price's edge is held, so the action after it never moves when Fraunces swaps in
+            (TASK-677, finding FONT-2): Fraunces sets a price about 7 px wider than its matched
+            fallback, and the action, which fills the rest of the bar, started 7 px later. The
+            amount's cell is as wide as an unseen copy set in the fallback faces alone, with the
+            room Fraunces takes (`globals.css`, `action-bar`), which no web font ever reaches; the
+            visible amount adds no width of its own (`contain: inline-size`) and is drawn from
+            that cell's start. The copy is the same node, so the page's island keeps both in step
+            when the size changes. */}
+        <span className="grid">
+          <span
+            aria-hidden="true"
+            className="display num text-md"
+            data-fo-action-bar-hold
+          >
+            {price.amount}
+          </span>
+          <strong className="display num text-md col-start-1 row-start-1 whitespace-nowrap contain-inline-size">
+            {price.amount}
+          </strong>
+        </span>
       </p>
     );
   if (submits !== undefined && submits.length > 0) {

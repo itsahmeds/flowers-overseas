@@ -658,7 +658,7 @@ describe("the sticky action bar (AC-48, T-53's stylesheet half)", () => {
     // The demo bar of `product-mobile.dc.html` (`d1210`): the size and its price at the start,
     // then the submit.
     expect(html).toMatch(
-      /^<div[^>]*data-fo-action-bar="shown"><p[^>]*data-fo-action-bar-price[^>]*><small[^>]*>15 stems<\/small><strong[^>]*>£44\.90<\/strong><\/p><div[^>]*><button/u,
+      /^<div[^>]*data-fo-action-bar="shown"><p[^>]*data-fo-action-bar-price[^>]*><small[^>]*>15 stems<\/small><span[^>]*><span[^>]*data-fo-action-bar-hold[^>]*>£44\.90<\/span><strong[^>]*>£44\.90<\/strong><\/span><\/p><div[^>]*><button/u,
     );
     const bare = renderToStaticMarkup(
       <StickyActionBar
@@ -669,6 +669,43 @@ describe("the sticky action bar (AC-48, T-53's stylesheet half)", () => {
       />,
     );
     expect(bare).not.toContain("data-fo-action-bar-price");
+  });
+
+  it("holds the price's edge: the amount's cell is sized by an unseen copy set in the fallback faces alone, and the drawn amount adds no width (TASK-677, FONT-2)", () => {
+    const html = renderToStaticMarkup(
+      <StickyActionBar
+        action={{ href: "#buy", label: "Continue" }}
+        price={{ amount: "PLN 239.00", caption: "15 stems" }}
+      />,
+    );
+    const hold = tagWith(html, "data-fo-action-bar-hold");
+    // Unseen and unread: the price is read once, from the drawn amount.
+    expect(hold).toContain('aria-hidden="true"');
+    expect(html).toMatch(
+      /<span[^>]*data-fo-action-bar-hold[^>]*>PLN 239\.00<\/span><strong[^>]*>PLN 239\.00<\/strong>/u,
+    );
+    // The drawn amount shares the copy's cell and gives it no width of its own.
+    const strong = /<strong[^>]*>/u.exec(html)?.[0] ?? "";
+    expect(classOf(strong).split(" ")).toEqual(
+      expect.arrayContaining([
+        "contain-inline-size",
+        "col-start-1",
+        "row-start-1",
+        "whitespace-nowrap",
+      ]),
+    );
+    // The copy's faces: the display stack's metric-matched fallbacks and nothing a web font
+    // could ever swap into, in the same cell, unseen, on one line, with Fraunces' room.
+    const rule = block("& [data-fo-action-bar-hold]");
+    expect(rule).toMatch(
+      /font-family:\s*"displayFont Fallback", "Fraunces Fallback Liberation", "Iowan Old Style",\s*Georgia, serif;/u,
+    );
+    expect(rule).toMatch(/grid-area: 1 \/ 1;/u);
+    expect(rule).toMatch(/visibility: hidden;/u);
+    expect(rule).toMatch(/white-space: nowrap;/u);
+    expect(rule).toMatch(
+      /letter-spacing: calc\(var\(--tracking-display\) \+ 0\.03em\);/u,
+    );
   });
 
   it("refuses a submit that names no form of the page", () => {
