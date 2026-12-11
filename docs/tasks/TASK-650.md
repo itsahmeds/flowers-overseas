@@ -1,0 +1,52 @@
+# TASK-650 — LCP and listing image transfer back under the Lighthouse budgets
+
+Row: `TASKS.md` → TASK-650. This brief is the task's long form: the row keeps a link and one
+sentence, everything else lives here (spec 001 §14 A15, AC-34). Scaffold it with
+`pnpm tasks:brief TASK-650`; keep it current by editing this file, not the row.
+
+## Binding
+
+Founder, 2026-12-10 overnight: "test everything... check for bugs... fix them" and "log all the issues, you will also fix them as well". The orchestrator wrote this row from the sweep finding(s) below under the blanket approval of 2026-10-31 (recorded as delegated). Re-prove each finding on current main first; if it is not real, say so in ## Result and stop.
+
+#### LH-3: LCP 2 001 to 2 260 ms on homes, listings and products (budget 2 000 ms)
+- /en 2001, /en-gb 2014, /de 2006, /en-gb/poland/flowers 2085, product pages 2172 to 2260 (all three runs over). The LCP element is the first card image (homes, listings) or the first gallery photo (products); it is already `loading="eager" fetchpriority="high"`, served from `media.flowersoverseas.com`, a second origin with no `preconnect` in the page. Try a preconnect (or preload of the LCP image) and anything else in the LCP chain; prove under the budget on CI. Never raise the budget. Found by: TASK-648.
+
+#### LH-4: image transfer 260 KB on /en/poland/flowers and /en-gb/poland/flowers (budget 204 800 B)
+- Both listings load 45 card images. Cards below the fold should not load at first paint (lazy loading, smaller first page, or right-sized srcset). Never raise the budget. Found by: TASK-648.
+
+Launch blocker. Never raise a budget; prove on CI's lighthouse job.
+
+Each fix gets a test that is red before and green after. Work order `.claude/state/wo-1208.md`. Only touch: the root layout head, the product card and gallery image code, the listing grid, their tests; never lighthouserc.json, `docs/tasks/TASK-650.md`, the TASK-650 row.
+
+## Read
+
+- `specs/NNN-*.md` — read `## 0. Index` first, then only the sections the ACs name
+- `docs/codebase-map.md` — the index of where everything lives; then only the area file the task touches
+- (the two or three files the deliverable actually touches)
+
+## Carry-forwards
+
+One dated bullet per `/review`, newest last.
+
+- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+
+## Escalations
+
+One dated bullet per escalation: the question, who it went to, the answer or `open`.
+
+_None recorded._
+
+## Progress
+
+One line per coherent step, newest last, written by the agent doing the work and pushed with
+the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
+here.
+
+_Not started._
+
+## Result
+
+What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
+(budgets, counts), and anything handed to a later task.
+
+_Pending._
