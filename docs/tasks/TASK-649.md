@@ -26,6 +26,12 @@ Each fix gets a test that is red before and green after. Work order `.claude/sta
 One dated bullet per `/review`, newest last.
 
 - **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+- **From the implementer (2026-12-11):** the `#send` handler in `MotionIsland.tsx` still carries a
+  `[data-fo-hero-card]` branch no page renders since TASK-543 (~30 B Brotli). Removing it moves
+  spec 042 AC-1's in-context morph measure (`tests/unit/interactions-budget.test.ts`) from 396 to
+  411 B, over its 400 B cap, although the morph itself does not change. Whoever next touches the
+  morph or that cap should measure the morph in isolation rather than as a delta of the whole
+  module, then drop the branch.
 
 ## Escalations
 
@@ -54,6 +60,12 @@ here.
   can stop loading the money formatter, and the motions lose the dead shimmer and hero-card lines
   (the sentence left with TASK-386, the hero card with TASK-543). The e2e-shard 2 red
   (`product-card-preview.spec.ts:121`, Caveat swap) is the same test red on main's run 48677522775.
+- 2026-12-11: CI run 48704392909 on 51ff8ee1 stopped at `test-unit`: spec 042's morph cap
+  (`interactions-budget.test.ts`, "adds at most 400 B Brotli to the motion module") measured 404 B,
+  because the morph's in-context Brotli delta moves with the code around it (main 399 B). Removing
+  the dead hero-card branch alone takes it to 411 B, the shimmer alone to 396 B, so the hero-card
+  branch stays (carry-forward below). `jobs-internal.test.ts` "tick ... 29 times, got 30" is red on
+  a clean `origin/main` worktree too: not this branch.
 
 ## Result
 
@@ -70,7 +82,7 @@ typed during the load asked for on mount; the remembered country's fill (~0.9 KB
 while `fo_dest` is set, so a cookieless load fetches none of it, and `budget:client-js` knows its
 chunk marker. That measured 131 099 B (27 B over) on CI, so `i18n/client.ts` became a barrel of
 re-exports (the countdown no longer needs the money formatter's file) and the motions lost the dead
-lines for the retired home sentence. No feature removed, `lighthouserc.json` untouched, no budget changed. Tests: unit
+lines for the retired home sentence (the dead hero-card branch stays: see Carry-forwards). No feature removed, `lighthouserc.json` untouched, no budget changed. Tests: unit
 cases in `deferred-set`, `client-js-budget`, `remembered-country`, `search-suggest`, `i18n-client-money`
 (each red before or under mutation, eight mutations); e2e `deferred-chunks` holds an untouched load to no interaction chunk.
 The per-URL Lighthouse numbers on the PR head are in the PR description ("Numbers"), from CI's

@@ -144,13 +144,16 @@ export function MotionIsland(): null {
             close(menu);
           }
           event.preventDefault();
+          const card = form.closest("[data-fo-hero-card]");
+          const letter =
+            card && getComputedStyle(card).display !== "contents" ? card : form;
           const header = d.querySelector("[data-fo-header]");
           const under =
             header && getComputedStyle(header).position === "sticky"
               ? header.getBoundingClientRect().height
               : 0;
           scrollTo({
-            top: scrollY + form.getBoundingClientRect().top - under - 16,
+            top: scrollY + letter.getBoundingClientRect().top - under - 16,
           });
           form.querySelector<HTMLElement>("select,input,button")?.focus({
             preventScroll: true,

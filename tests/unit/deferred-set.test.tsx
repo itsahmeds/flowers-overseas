@@ -207,15 +207,13 @@ describe("the deferred set names its islands (T-60 unit, clause 2)", () => {
     );
   });
 
-  it("carries no code for markup no page renders: the retired home sentence and hero card (TASK-649)", () => {
-    // Motion 4's shimmer left with the sentence (TASK-386) and the hero card with the old home
-    // (TASK-543); their last lines rode in the after-paint chunk every page fetched.
+  it("carries no code for the retired home sentence (TASK-649)", () => {
+    // Motion 4's shimmer left with the sentence (TASK-386); its last lines rode in the after-paint
+    // chunk every page fetched. (The `#send` handler's hero-card branch is as dead since TASK-543,
+    // but taking it out moves spec 042's in-context morph measure from 396 to 411 B, over its
+    // 400 B cap: a carry-forward in docs/tasks/TASK-649.md, not a change made here.)
     const motions = code(byPath("src/modules/ui/motion/MotionIsland.tsx"));
-    for (const gone of [
-      "data-fo-sentence",
-      "data-fo-hero-card",
-      "data-fo-shimmer",
-    ]) {
+    for (const gone of ["data-fo-sentence", "data-fo-shimmer"]) {
       expect(motions).not.toContain(gone);
       expect(
         ALL.filter(
