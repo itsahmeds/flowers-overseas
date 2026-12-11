@@ -48,6 +48,12 @@ here.
   the field", AC-27) in their own chunk, and the remembered country is imported only while `fo_dest`
   is set. Both features unchanged for a visitor; neither is fetched by a cookieless, untouched load.
   Next: CI's lighthouse job on the PR head for the per-URL numbers.
+- 2026-12-11: CI run 48692820485 on dce6f7a26: 131 099 B on every non-product URL (27 B over),
+  132 679 B on the product pages (under 133 120). Two more cuts from the after-paint chunk:
+  `i18n/client.ts` is now re-exports only (`client-money.ts`, `client-duration.ts`) so the countdown
+  can stop loading the money formatter, and the motions lose the dead shimmer and hero-card lines
+  (the sentence left with TASK-386, the hero card with TASK-543). The e2e-shard 2 red
+  (`product-card-preview.spec.ts:121`, Caveat swap) is the same test red on main's run 48677522775.
 
 ## Result
 
@@ -62,9 +68,11 @@ after-paint chunk every page fetched: the header's search suggestions (~1.7 KB) 
 field's first pointer press, focus or input (spec 045 §5, AC-27) in their own chunk, with letters
 typed during the load asked for on mount; the remembered country's fill (~0.9 KB) is imported only
 while `fo_dest` is set, so a cookieless load fetches none of it, and `budget:client-js` knows its
-chunk marker. No feature removed, `lighthouserc.json` untouched, no budget changed. Tests: unit
-cases in `deferred-set`, `client-js-budget`, `remembered-country`, `search-suggest` (each red before,
-five mutations red after); e2e `deferred-chunks` holds an untouched load to no interaction chunk.
+chunk marker. That measured 131 099 B (27 B over) on CI, so `i18n/client.ts` became a barrel of
+re-exports (the countdown no longer needs the money formatter's file) and the motions lost the dead
+lines for the retired home sentence. No feature removed, `lighthouserc.json` untouched, no budget changed. Tests: unit
+cases in `deferred-set`, `client-js-budget`, `remembered-country`, `search-suggest`, `i18n-client-money`
+(each red before or under mutation, eight mutations); e2e `deferred-chunks` holds an untouched load to no interaction chunk.
 The per-URL Lighthouse numbers on the PR head are in the PR description ("Numbers"), from CI's
 `lighthouse` job; the build slot was taken once (one `next build`, source maps for that build only,
 reverted) and `.next` deleted.
