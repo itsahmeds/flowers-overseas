@@ -103,6 +103,31 @@ const HEADER_STYLE = fileURLToPath(
   new URL("./static-header.css", import.meta.url),
 );
 
+/**
+ * Caveat waits for the buyer (TASK-650): the card island lets it into the printed card once the card
+ * is within 100 px of the viewport, which at 1440 × 900 it is from the start. This waits for the
+ * island, the frame that applies it and the face, so a first screen with the card in it is
+ * photographed in Caveat, as the baselines are, never in the fallback before it. On the phone the
+ * card is below the first screen and stays as it is.
+ */
+async function caveatSettled(page: Page): Promise<void> {
+  await expect(page.locator("[data-fo-card-sample]")).toHaveAttribute(
+    "aria-hidden",
+    "false",
+  );
+  await page.evaluate(async () => {
+    const frame = (): Promise<void> =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    await frame();
+    await frame();
+    await document.fonts.ready;
+  });
+}
+
 const WIDTHS = [
   { width: "desktop", viewport: { width: 1440, height: 900 } },
   { width: "mobile", viewport: { width: 390, height: 844 } },
@@ -148,6 +173,7 @@ for (const { width, viewport } of WIDTHS) {
     const response = await page.goto(url);
     expect(response?.status(), url).toBe(200);
     await expect(page.locator("[data-fo-pdp-buy] h1")).toBeVisible();
+    await caveatSettled(page);
     await expect(page).toHaveScreenshot(`product-${width}-first.png`, {
       stylePath: [BLOCK_STYLE],
     });
@@ -222,6 +248,7 @@ for (const { width, viewport } of WIDTHS) {
     expect(response?.status(), url).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("[data-fo-pdp-buy] h1")).toBeVisible();
+    await caveatSettled(page);
     await expect(page).toHaveScreenshot(`product-${width}-ar-XB.png`, {
       stylePath: [BLOCK_STYLE],
     });

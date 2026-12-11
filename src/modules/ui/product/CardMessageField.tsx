@@ -5,7 +5,7 @@
  * 009 AC-14's slot; `docs/design/wireframes/product-{desktop,mobile}.dc.html` "What should the
  * card say?"; TASK-179, TASK-228, TASK-229).
  *
- * It does two small things, both on text the server already printed:
+ * It does three small things, all on text the server already printed:
  *
  *  1. **The card message.** It renders the card-message `<textarea>` and its counter, and mirrors
  *     what is typed into the card preview: the words go into the `<bdi>` of the
@@ -21,6 +21,9 @@
  *     TASK-129): it runs `useDateAndTierEnhancer()` (`./DateAndTierEnhancer.ts`), which copies the
  *     server's strings for the chosen size on the chosen date into every `[data-fo-tier-slot]`.
  *     No money is computed here.
+ *  3. **Caveat waits for the buyer** (TASK-650, finding LH-4): it runs `useHandFaceWait()`
+ *     (`./HandFaceWait.ts`), which lets Caveat into the card once the card nears the viewport, and
+ *     lets it in when the field takes focus, so a phone's first paint fetches no Caveat file.
  *
  * **The message goes only where the buy form posts it** (spec 009 §14 A-orchestrator-2026-12-10d,
  * AC-39; spec 004 §14 A-orchestrator-2026-12-10f; TASK-627). The `<textarea>` carries the `name`
@@ -42,6 +45,7 @@ import type { ReactElement } from "react";
 import { approximateGraphemes } from "../checkout/graphemes.ts";
 
 import { useDateAndTierEnhancer } from "./DateAndTierEnhancer.ts";
+import { useHandFaceWait } from "./HandFaceWait.ts";
 
 export interface CardMessageFieldProps {
   readonly id: string;
@@ -107,6 +111,7 @@ export function CardMessageField({
     }
   }, [text]);
 
+  useHandFaceWait();
   useDateAndTierEnhancer();
 
   const counter = (

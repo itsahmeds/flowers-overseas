@@ -11,6 +11,13 @@
  *    name their own field ids, and into no other card's lines, so a page with one card per bouquet
  *    keeps each preview to its own fields.
  *
+ *  - **Caveat waits for the buyer** (TASK-650, finding LH-4): the product page's card is drawn with
+ *    `data-fo-hand-wait`, and the island removes it when the card comes within `HAND_FACE_LEAD` of
+ *    the viewport or the card's own field takes focus, and at once where there is no `IntersectionObserver`.
+ *    Red with the attribute removed on hydration (the phone's first paint would fetch Caveat
+ *    again), with the focus listener dropped or let in by any field, and with a card let in while
+ *    it is still far away. The wait itself is `HandFaceWait.ts`; the island runs it.
+ *
  * The unit project has no DOM: `useEffect` and `useState` are stood in for (as
  * `checkout-ui-islands.test.ts` does), so calling a component as a function gives its effects and
  * its element, and the DOM is a few fakes with only what the islands touch.
@@ -23,6 +30,10 @@ import {
   CARD_TEXT_SELECTOR,
   CardMessageField,
 } from "../../src/modules/ui/product/CardMessageField.tsx";
+import {
+  HAND_FACE_LEAD,
+  HAND_FACE_WAIT,
+} from "../../src/modules/ui/product/HandFaceWait.ts";
 
 const hooks = vi.hoisted(() => ({
   effects: [] as { run: () => unknown; deps: readonly unknown[] | undefined }[],
@@ -226,5 +237,159 @@ describe("AC-11 / T-11 (unit half): checkout's island mirrors message and signat
     expect(other.words.textContent).toBe("Kept for bouquet two");
     expect(other.signature.textContent).toBe("");
     expect(counter.textContent).toBe("20 of 200");
+  });
+});
+
+describe("TASK-650: the island lets Caveat into the card when the buyer nears it or focuses its field", () => {
+  /** A card `PrintedCardPreview` drew on the product page, waiting for Caveat. */
+  class FakeCard {
+    waiting = true;
+    readonly fieldId: string;
+    constructor(fieldId: string) {
+      this.fieldId = fieldId;
+    }
+    removeAttribute(name: string): void {
+      if (name === HAND_FACE_WAIT) this.waiting = false;
+    }
+    /** The words line's `<bdi data-fo-mirror>`, naming the card's field. */
+    querySelector(
+      selector: string,
+    ): { getAttribute: (name: string) => string | null } | null {
+      return selector === "[data-fo-mirror]"
+        ? {
+            getAttribute: (name: string) =>
+              name === "data-fo-mirror" ? this.fieldId : null,
+          }
+        : null;
+    }
+  }
+
+  /** The one observer the island makes, with what it was given. */
+  class FakeObserver {
+    static made: FakeObserver[] = [];
+    readonly observed: unknown[] = [];
+    disconnected = false;
+    readonly callback: (entries: { isIntersecting: boolean }[]) => void;
+    readonly options: { rootMargin?: string };
+    constructor(
+      callback: (entries: { isIntersecting: boolean }[]) => void,
+      options: { rootMargin?: string },
+    ) {
+      this.callback = callback;
+      this.options = options;
+      FakeObserver.made.push(this);
+    }
+    observe(node: unknown): void {
+      this.observed.push(node);
+    }
+    disconnect(): void {
+      this.disconnected = true;
+    }
+  }
+
+  /** The document's `focusin` listeners. */
+  let focusListeners: Listener[] = [];
+
+  function stubCards(cards: FakeCard[]): void {
+    FakeObserver.made = [];
+    focusListeners = [];
+    vi.stubGlobal("IntersectionObserver", FakeObserver);
+    vi.stubGlobal("document", {
+      // Only cards that still carry the attribute match it, as in a browser.
+      querySelectorAll: (selector: string) =>
+        selector === `[${HAND_FACE_WAIT}]`
+          ? cards.filter((card) => card.waiting)
+          : [],
+      querySelector: () => null,
+      addEventListener: (type: string, listener: Listener) => {
+        if (type === "focusin") focusListeners.push(listener);
+      },
+      removeEventListener: (type: string, listener: Listener) => {
+        if (type === "focusin") {
+          focusListeners = focusListeners.filter((fn) => fn !== listener);
+        }
+      },
+    });
+  }
+
+  /** A focus landing on the element with `id`, as the document hears it. */
+  function focusOn(id: string): void {
+    for (const listener of [...focusListeners]) listener({ target: { id } });
+  }
+
+  /** Renders the island and runs its effects, as React would on hydration; returns the cleanups. */
+  function hydrate(): unknown[] {
+    hooks.state = "";
+    hooks.effects.length = 0;
+    CardMessageField({
+      id: "pdp-card-message",
+      labelledBy: "pdp-card-legend",
+      max: 200,
+      limit: "200",
+    });
+    return hooks.effects.map((effect) => effect.run());
+  }
+
+  it("leaves the card waiting on hydration and watches it with a 100 px lead below the viewport", () => {
+    const card = new FakeCard("pdp-card-message");
+    stubCards([card]);
+    hydrate();
+    expect(card.waiting).toBe(true);
+    expect(FakeObserver.made).toHaveLength(1);
+    expect(FakeObserver.made[0]?.observed).toEqual([card]);
+    expect(HAND_FACE_LEAD).toBe("0px 0px 100px 0px");
+    expect(FakeObserver.made[0]?.options.rootMargin).toBe(HAND_FACE_LEAD);
+  });
+
+  it("keeps waiting while the card is further away, and lets Caveat in once it is within the lead", () => {
+    const card = new FakeCard("pdp-card-message");
+    stubCards([card]);
+    hydrate();
+    const observer = FakeObserver.made[0];
+    observer?.callback([{ isIntersecting: false }]);
+    expect(card.waiting).toBe(true);
+    expect(observer?.disconnected).toBe(false);
+    observer?.callback([{ isIntersecting: true }]);
+    expect(card.waiting).toBe(false);
+    expect(observer?.disconnected).toBe(true);
+    expect(focusListeners).toEqual([]);
+  });
+
+  it("lets Caveat in when the card's own field takes focus, before the card is near, and not on another field's focus", () => {
+    const card = new FakeCard("pdp-card-message");
+    stubCards([card]);
+    hydrate();
+    focusOn("some-other-field");
+    expect(card.waiting).toBe(true);
+    focusOn("pdp-card-message");
+    expect(card.waiting).toBe(false);
+    expect(FakeObserver.made[0]?.disconnected).toBe(true);
+    expect(focusListeners).toEqual([]);
+  });
+
+  it("lets Caveat in at once where the browser has no IntersectionObserver", () => {
+    const card = new FakeCard("pdp-card-message");
+    stubCards([card]);
+    vi.stubGlobal("IntersectionObserver", undefined);
+    hydrate();
+    expect(card.waiting).toBe(false);
+  });
+
+  it("makes no observer when no card waits, and stops watching when it unmounts", () => {
+    stubCards([]);
+    hydrate();
+    expect(FakeObserver.made).toHaveLength(0);
+    expect(focusListeners).toEqual([]);
+
+    const card = new FakeCard("pdp-card-message");
+    stubCards([card]);
+    const cleanups = hydrate();
+    expect(focusListeners).toHaveLength(1);
+    for (const cleanup of cleanups) {
+      if (typeof cleanup === "function") (cleanup as () => void)();
+    }
+    expect(FakeObserver.made[0]?.disconnected).toBe(true);
+    expect(focusListeners).toEqual([]);
+    expect(card.waiting).toBe(true);
   });
 });

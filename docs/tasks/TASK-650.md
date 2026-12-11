@@ -64,7 +64,15 @@ One dated bullet per escalation: the question, who it went to, the answer or `op
   product's first photograph, past the 6 MB committed-bytes cap; (C) nothing in the repository:
   the budget stays red. Recommended: (A). Not improvised here. The LH-4 half ships in PR #879.
 - **2026-12-11 — after option (A), the four product pages are still 2 148-2 182 ms; what is left is
-  bytes that are not images of this brief (orchestrator, `open`).** CI run `48805488609` on
+  bytes that are not images of this brief (orchestrator; answered 2026-12-11 by the orchestrator
+  under the founder's delegation of 2026-10-31: option (c) in two steps — step 1 keeps Caveat 500
+  off the first paint, loaded when the card nears the viewport or the buyer focuses its field,
+  TASK-652's no-shift guarantee kept and its test kept green; step 2, only if a product page is
+  still over 2 000 ms, the smallest photograph change, an intermediate gallery width of about
+  720-750 w rather than 640 w, phones at DPR 2 and 3 keeping at least today's photograph, and only
+  the product-gallery visual baselines that needs. The only-touch list widened to font loading,
+  the card-preview files and the media widths and loader, with their tests;
+  `docs/decisions/2026-12-11-product-lcp-fonts-photo.md`).** CI run `48805488609` on
   `2d8cca38`: the product's LCP image now loads from this origin, and LCP barely moved. Across the
   run, Lighthouse's LCP follows the non-low-priority bytes that finish before the observed LCP
   (the optimistic graph): homes 146 086 B → 1 973-1 981 ms, listings 144 784 B → 1 922-1 952 ms,
@@ -98,6 +106,16 @@ here.
   `/media/{key}` on this origin, `mediaProxyRewriteRules()` in `afterFiles` answers them from the
   bucket; unit `tests/unit/media-priority-site-origin.test.tsx`, e2e `media-delivery.spec.ts`
   updated. The `Link` preconnect stays: every other photograph is still on the bucket.
+- 2026-12-11: option (c) step 1 built: the product page's card carries `data-fo-hand-wait` and
+  `globals.css` sets its lines in local faces under `@media (scripting: enabled)`;
+  `HandFaceWait.ts` (run by the card island) lets Caveat in when the card is within 100 px of the
+  viewport or its field takes focus. Unit `tests/unit/card-hand-face-wait.test.tsx` and
+  `card-preview-mirror.test.ts` (red then green, six mutations red); e2e phone test in
+  `product-card-preview.spec.ts`; the product first-screen visuals wait for the card's face. The
+  island's and stylesheet's spec 042 byte tests weigh each idea without TASK-650's wait (it is no
+  idea's bytes; Brotli context alone moved idea 6 from 293 B to 341 B against its 300 B cap) and
+  cap the wait on its own: 269 B JS (cap 270), 44 B CSS (cap 50); the island stays under 2 048 B.
+  Next: CI's lighthouse on the product pages; step 2 only if still over 2 000 ms.
 
 ## Result
 

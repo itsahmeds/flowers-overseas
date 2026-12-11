@@ -1596,6 +1596,21 @@ details[data-fo-menu][data-fo-closing] [data-fo-menu-scrim],
 /* end of spec 042 idea 2 */
 
 /*
+ * Caveat waits for the buyer on the product page (TASK-650, finding LH-4). The page's card carries
+ * `data-fo-hand-wait` until its island lets Caveat in (the card within 100 px of the viewport, or
+ * the field focused; `HandFaceWait.ts`), so while scripts run its lines are set in the local
+ * faces of the stack and the first paint fetches no Caveat file. The sample's box is four fixed
+ * lines (TASK-642), so the later swap moves nothing. Without scripts this query does not match and
+ * the card is in Caveat from the first paint. Outside idea 2's section: these are not its bytes.
+ */
+@media (scripting: enabled) {
+  [data-fo-card-preview][data-fo-hand-wait] {
+    --font-hand: "Bradley Hand", "Segoe Print", cursive;
+  }
+}
+/* end of the TASK-650 Caveat wait */
+
+/*
  * Motion 6's two card layers and the pill's hover layer, at rest (spec 004 §14
  * A-founder-2026-10-19e clause 1 (c), (d), (e) and clause 5). They are boxes that exist at rest and
  * are absolutely positioned, so hover changes no layout (CLS 0); only their `opacity` or `transform`
