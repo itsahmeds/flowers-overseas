@@ -22,12 +22,18 @@
  * data" proof, and the reason this function lives in `modules/geo` rather than in each caller.
  *
  * **The hub's grouping is registry data.** `countries.ts` carries each destination's `region`
- * (the founder's 2026-09-15 ruling (b): Central Europe · Western and Southern Europe ·
- * South-eastern Europe), and the order **inside** a group is `collator(locale)` over the
- * translated names, so Polish sorts its own way (§7). A region whose destinations all lack a page
- * in this locale renders **nothing** — not a heading, not an empty grid — and a locale where no
- * destination has a page renders the whole-page empty state instead of three empty headings
- * (the artboards' "Empty states" block).
+ * (spec 051 §2.6: Western · Northern · Southern · Central and Eastern Europe, which replaced the
+ * founder's three groups of 2026-09-15 (b)), and the order **inside** a group is `collator(locale)` over the
+ * translated names, so Polish sorts its own way (§7). Every region with a member renders, its
+ * rows without a guide in this locale as text (name and state), so the page lists every
+ * destination it counts (spec 051 AC-19, A-orchestrator-2026-12-11a item 3: before the checking
+ * pass Northern Europe has no guide at all and is still listed). Only a locale where no
+ * destination has a page renders the whole-page empty state instead of the regions (the
+ * artboards' "Empty states" block; `de` and `pl`).
+ *
+ * **The state is said per row** (spec 051 A-orchestrator-2026-12-11a item 1): "Waiting list open"
+ * for a guide-only destination, "Ordering opens soon" for a priced demo one, "Delivering now" for
+ * a live corridor, each from `corridorStateKeyFor()`, the key the guide itself prints.
  *
  * **What the hub does not carry**: no price, no country count written into copy (the intro and
  * the meta description state `destinations.length` through an ICU plural, AC-37), no map, no flag, no photo and
@@ -54,7 +60,7 @@ import {
   corridorPageExists,
   corridorSlug,
   corridorState,
-  corridorStateKey,
+  corridorStateKeyFor,
 } from "./corridor.ts";
 
 /**
@@ -84,7 +90,10 @@ export interface HubDestinationView {
   readonly iso2: CountryIso2;
   /** `destinations.{iso}.name` — the name is catalogue copy, never a literal (§7). */
   readonly nameKey: string;
-  /** `destinations.state.deliveringNow` | `destinations.state.guideNotDelivering`. */
+  /**
+   * `destinations.state.deliveringNow` | `.waitingList` | `.guideNotDelivering`, from
+   * `corridorStateKeyFor()`: the words the destination's own guide prints.
+   */
   readonly stateKey: string;
   /** The corridor page, or `undefined` → the row is text and carries the hub's state line. */
   readonly href: string | undefined;
@@ -94,7 +103,7 @@ export interface HubDestinationView {
   readonly reviewed: boolean;
 }
 
-/** One region group. A group with no linked destination is never built (see the header). */
+/** One region group: every destination of the region, linked or text (see the header). */
 export interface HubRegionView {
   readonly region: CountryRegion;
   /** `destinationsHub.region.*`. */
@@ -107,7 +116,10 @@ export interface HubView {
   readonly locale: string;
   readonly path: string;
   readonly breadcrumb: readonly CorridorCrumb[];
-  /** The region groups that have at least one destination with a page in this locale. */
+  /**
+   * The region groups with at least one member, in `countryRegions` order; none in a locale
+   * where no destination has a page (the empty state).
+   */
   readonly regions: readonly HubRegionView[];
   /**
    * Every destination in this locale, in reading order — the whole-page empty state's list, and
@@ -138,7 +150,7 @@ function destinationView(
   return {
     iso2,
     nameKey,
-    stateKey: corridorStateKey(corridorState(iso2, locale)),
+    stateKey: corridorStateKeyFor(iso2, corridorState(iso2, locale)),
     href,
     teaser: href === undefined ? undefined : content?.seoDescription,
     reviewed: content?.reviewed ?? false,
@@ -165,16 +177,19 @@ export function hubView(
     nameOf(destination.nameKey),
   );
 
+  // A locale with nothing to link to renders no region at all, headings included (the page's
+  // empty state). Otherwise every region with a member renders, its unlinked rows as text, so
+  // the page lists every destination it counts (spec 051: Northern Europe has no guide yet).
+  const anyLinked = ordered.some(
+    (destination) => destination.href !== undefined,
+  );
   const regions = countryRegions.flatMap((region): HubRegionView[] => {
     const members = ordered.filter(
       (destination) =>
         activeCountries().find((country) => country.iso2 === destination.iso2)
           ?.region === region,
     );
-    // A region with nothing to link to renders nothing at all — heading included.
-    if (!members.some((destination) => destination.href !== undefined)) {
-      return [];
-    }
+    if (!anyLinked || members.length === 0) return [];
     return [
       { region, headingKey: regionHeadingKey(region), destinations: members },
     ];

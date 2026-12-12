@@ -545,11 +545,15 @@ describe("T-14 / AC-14: delivery and payment", () => {
     return String(value);
   };
 
-  it("lists the seven destinations, Poland not delivering yet, no time, no method", () => {
+  it("lists the 28 destinations, Poland not delivering yet, no time, no method", () => {
     const view = infoPageView("delivery", "en", { nameOf });
-    expect(view?.destinations).toHaveLength(7);
+    expect(view?.destinations).toHaveLength(28);
     const poland = view?.destinations?.find((row) => row.iso2 === "PL");
     expect(poland?.stateKey).toBe("destinations.state.guideNotDelivering");
+    // Spec 051 Q4 (TASK-662): a destination with no pricing record says "Waiting list open",
+    // the words its own guide prints, not "Ordering opens soon".
+    const sweden = view?.destinations?.find((row) => row.iso2 === "SE");
+    expect(sweden?.stateKey).toBe("destinations.state.waitingList");
     expect(view?.paymentMethods).toEqual([]);
     // Each row links only where the guide page exists.
     for (const row of view?.destinations ?? []) {

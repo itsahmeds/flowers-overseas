@@ -159,7 +159,10 @@ export interface CatalogueCheckInput {
   readonly occasions: readonly OccasionData[];
   readonly addons: readonly AddonData[];
   readonly destinations: readonly DestinationPricing[];
-  /** `live` + `demo` destinations of `src/config/countries.ts`: what must be priced. */
+  /**
+   * What must be priced: the `live` destinations of `src/config/countries.ts` and the `demo` ones
+   * with a pricing record (a `demo` one without is guide-only, spec 051 §2.1).
+   */
   readonly destinationIso2: readonly string[];
   readonly countryPrices: readonly CountryPriceData[];
   readonly addonCountryPrices: readonly AddonCountryPriceData[];
@@ -328,8 +331,15 @@ export function catalogueCheckInput(
     occasions: OCCASIONS,
     addons: ADDONS,
     destinations: DESTINATION_PRICING,
+    // Spec 051 §2.1 (TASK-658): a `demo` destination with no pricing record is guide-only and
+    // owes no prices; a `live` one always does, and a priced `demo` one is held to every rule.
     destinationIso2: COUNTRIES.filter(
-      (country) => country.status === "live" || country.status === "demo",
+      (country) =>
+        country.status === "live" ||
+        (country.status === "demo" &&
+          DESTINATION_PRICING.some(
+            (pricing) => pricing.countryIso2 === country.iso2,
+          )),
     ).map((country) => country.iso2),
     countryPrices: COUNTRY_PRICES,
     addonCountryPrices: ADDON_COUNTRY_PRICES,

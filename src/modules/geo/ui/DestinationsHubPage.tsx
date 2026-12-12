@@ -1,35 +1,45 @@
 /**
- * The all-destinations hub (spec 007 §5.3's hub row, AC-17, AC-19, AC-20, AC-24;
- * `docs/design/wireframes/all-destinations-desktop.dc.html` and `-mobile`; TASK-092).
+ * The all-destinations hub (spec 007 §5.3's hub row, AC-17, AC-19, AC-20, AC-24; spec 051 §2.5,
+ * §2.6, AC-19, A-orchestrator-2026-12-11a items 1 to 3;
+ * `docs/design/wireframes/all-destinations-desktop.dc.html` and `-mobile`, the `d051` block;
+ * TASK-092, TASK-662).
  *
- * The artboards' block order, top to bottom: breadcrumb · `h1` · intro · one section per region
- * that has something to link to, each a heading and a grid of destinations · and, in a locale
- * where no destination has a page, the whole-page empty state instead of the region sections.
+ * The `d051` block order, top to bottom: breadcrumb (the back link on a phone) · on the cream band
+ * the white letter with the eyebrow and the `<h1>` on its start side and **the region jump list**
+ * on its end side (spec 051 replaced the 28 pills: four plain in-page anchors, each the region's
+ * heading over its names in muted text; on a phone one row of four pill anchors under the phone
+ * intro) · the lede (`destinationsHub.intro`) · one section per region in `countryRegions` order,
+ * an `<h2>` and the region's destinations: a grid of ruled cells from `md` (two columns, the
+ * board's three from `lg`, so a 28 px name never sits in a column under twelve of its own
+ * characters, spec 004 AC-118), ruled rows on a phone. In a locale where no destination has a page
+ * (`de`, `pl`) the whole-page empty state replaces the jump list and the regions.
  *
- * Two states per destination, and nothing between them:
+ * Two kinds of destination, and nothing between them:
  *
- *  - **with a page** — a link to its corridor, its state chip (only while the states differ:
- *    when every destination shares one, it is said once, as the caption under the `<h1>`; spec
- *    043 §5.3 C, AC-9, TASK-291), the guide's own authored teaser
- *    (`seoDescription`, so the hub never describes a country in words nobody reviewed) and the
- *    read-the-guide line;
- *  - **without a page in this locale** — plain text with one state line. No `<a>`, no `href`, no
- *    disabled link, no "coming soon" (spec 004 AC-14 extended to this page).
+ *  - **with a guide in this locale**: the whole cell is one link, with the name, its state line,
+ *    the guide's own authored teaser (`seoDescription`, so the hub never describes a country in
+ *    words nobody reviewed) and the read-the-guide line; on a phone the name, the state and a
+ *    chevron;
+ *  - **without one**: the name and its state line as text. No `<a>`, no `href`, no disabled link
+ *    (spec 004 AC-14 extended to this page).
  *
- * Which of the two a destination is in is `hubView()`'s answer, not this component's, so a
+ * **The state is said per row** (A-orchestrator-2026-12-11a item 1): "Waiting list open" for a
+ * guide-only destination, "Ordering opens soon" for a priced demo one, "Delivering now" for a live
+ * corridor. There is no shared caption: the states differ by data.
+ *
+ * Which kind a destination is, and its state, is `hubView()`'s answer, not this component's, so a
  * `guidePublished` flip moves a destination between them with no template edit (AC-7).
  *
  * What is deliberately absent: no price (§13 Q2), no country count written into the copy (the
  * intro's number is `view.destinations.length`, through an ICU plural; AC-37), no map, no flag, no
- * photo, no "featured" section (founder ruling 2026-09-15 (c)), no waiting-list field (§13 Q4)
- * and no client island — the page renders with JavaScript disabled (AC-24).
+ * photo, no "featured" section (founder ruling 2026-09-15 (c)), no search, no filter, no
+ * waiting-list field and no client island: the page renders with JavaScript disabled (AC-24).
  */
 import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 
 import { formatList } from "../../i18n/index.ts";
 import {
-  Chip,
   Container,
   Display,
   Eyebrow,
@@ -37,8 +47,12 @@ import {
   StateLine,
   Text,
 } from "../../ui/index.ts";
-import { sharedStateKey } from "../corridor.ts";
-import { type HubDestinationView, hubView } from "../hub.ts";
+import { DESTINATION_STATE_KEYS } from "../destination-state.ts";
+import {
+  type HubDestinationView,
+  type HubRegionView,
+  hubView,
+} from "../hub.ts";
 
 import { CorridorBreadcrumb } from "./CorridorBreadcrumb.tsx";
 import { countryName, localeCode, registryLabel } from "./labels.ts";
@@ -49,117 +63,118 @@ export interface DestinationsHubPageProps {
   readonly locale: string;
 }
 
-/** The two destination states of §5.3, drawn from one loop so they cannot drift apart. */
-function Destination({
+/** The in-page anchor of one region's section: the jump list's target. */
+function regionAnchor(region: HubRegionView): string {
+  return `hub-${region.region}`;
+}
+
+/** "Delivering now" carries the success dot; every other state the quiet one (`StateLine`). */
+function isLive(destination: HubDestinationView): boolean {
+  return destination.stateKey === DESTINATION_STATE_KEYS.deliveringNow;
+}
+
+/**
+ * One destination of a region (`.d51-cell` from `md`, `.d51-row` below it). Same HTML at every
+ * width: only CSS differs, so the phone and the desktop cannot list different things.
+ */
+function RegionDestination({
   destination,
   country,
-  noGuide,
-  readGuide,
   state,
+  readGuide,
 }: {
   readonly destination: HubDestinationView;
   readonly country: string;
-  /** The one state line a destination without a page carries — same words on every row. */
-  readonly noGuide: string;
+  readonly state: string;
   readonly readGuide: string;
-  /** The row's own state, or `undefined` while the page's caption says the shared one. */
-  readonly state: string | undefined;
 }): ReactElement {
-  // v2 `.dest` (the all-destinations artboards): one ruled row per destination — the country in
-  // the display face on the start side (220 px from `md` up), the state chip and the teaser in
-  // the middle, the cornflower "Read the guide" on the end side; one column on a phone.
-  const row =
-    "border-rule grid grid-cols-1 items-baseline gap-[6px] border-b py-[20px] md:grid-cols-[220px_minmax(0,1fr)_auto] md:gap-x-[32px] md:py-lg";
-  if (destination.href === undefined) {
-    return (
-      <li
-        className={row}
-        data-fo-hub-destination={destination.iso2}
-        data-fo-hub-linked="false"
+  // The phone's ruled row (64 px, the name over its state, a chevron on the end side when the row
+  // links) becomes the desktop's ruled cell (a rule above, the name in the display face at 28 px,
+  // the state, the teaser and "Read the guide" stacked; the cells of a grid row share its height).
+  const cell =
+    "border-rule flex min-h-[64px] items-center justify-between gap-[12px] border-b py-[12px] md:block md:h-full md:min-h-(--target-min) md:border-t md:border-b-0 md:pt-[20px] md:pb-[28px]";
+  const nameId = `hub-destination-${destination.iso2.toLowerCase()}`;
+  const linked = destination.href !== undefined;
+  const body = (
+    <span className="grid min-w-0 gap-[2px] md:gap-[8px]">
+      <Display
+        as="span"
+        size="xl"
+        className={`text-[21px] leading-[1.2] md:text-[28px] md:leading-[1.1] ${linked ? "decoration-1 underline-offset-[5px] group-hover:underline" : "text-ink-muted"}`}
+        {...(linked ? { id: nameId } : {})}
       >
-        <Display as="span" size="xl" className="text-ink-muted md:text-[30px]">
-          {country}
-        </Display>
-        <Text as="span" size="md" tone="muted">
-          {noGuide}
+        {country}
+      </Display>
+      <StateLine
+        className="max-md:text-fine"
+        hook={{ "data-fo-hub-state": destination.stateKey }}
+        live={isLive(destination)}
+        text={state}
+      />
+      {linked && destination.teaser !== undefined ? (
+        <Text
+          as="span"
+          size="sm"
+          tone="muted"
+          className="leading-[1.5] max-md:hidden"
+        >
+          {destination.teaser}
         </Text>
+      ) : null}
+      {linked ? (
+        <span className="link mt-[4px] text-sm max-md:hidden">{readGuide}</span>
+      ) : null}
+    </span>
+  );
+  if (!linked) {
+    return (
+      <li data-fo-hub-destination={destination.iso2} data-fo-hub-linked="false">
+        <div className={cell}>{body}</div>
       </li>
     );
   }
-  const nameId = `hub-destination-${destination.iso2.toLowerCase()}`;
   return (
     <li data-fo-hub-destination={destination.iso2} data-fo-hub-linked="true">
       <a
         aria-labelledby={nameId}
-        className={`${row} group text-ink [text-decoration:none]`}
+        className={`${cell} group text-ink [text-decoration:none]`}
+        data-fo-hub-row={destination.iso2}
         href={destination.href}
       >
-        <Display
-          as="span"
-          id={nameId}
-          size="xl"
-          className="decoration-1 underline-offset-[5px] group-hover:underline md:text-[30px] md:leading-[1.1]"
-        >
-          {country}
-        </Display>
-        <span className="gap-sm grid">
-          {state === undefined ? null : (
-            <Chip className="self-start justify-self-start" tone="muted">
-              {state}
-            </Chip>
-          )}
-          {destination.teaser === undefined ? null : (
-            <Text as="span" size="md" tone="muted">
-              {destination.teaser}
-            </Text>
-          )}
-        </span>
-        <span className="link whitespace-nowrap">{readGuide}</span>
+        {body}
+        <Icon
+          className="text-ink-subtle flex-none md:hidden"
+          name="chevron-end"
+          size={18}
+        />
       </a>
     </li>
   );
 }
 
-/** The guide state's key: the one state a destination with no delivery has (spec 007 R6). */
-const GUIDE_STATE_KEY = "destinations.state.guideNotDelivering";
-
-/**
- * The first screen's pills (spec 004 §14 A23 **R6**, A24 clause 2; TASK-188): the same list as the
- * page below, in the same order, with the same links (spec 007 AC-7, AC-17, AC-20) — a link where
- * the guide exists, plain text where it does not. Each pill names the country and, in the fine
- * line, its region (`all-destinations-desktop`) or, for a live destination, its live state.
- */
-function DestinationPill({
+/** The empty state's row (`de`, `pl`): the name and the no-guide line, never a link. */
+function EmptyStateDestination({
   destination,
   country,
-  detail,
+  noGuide,
 }: {
   readonly destination: HubDestinationView;
   readonly country: string;
-  readonly detail: string | undefined;
+  readonly noGuide: string;
 }): ReactElement {
-  const pill =
-    "inline-flex min-h-(--target-min) flex-none items-baseline gap-[8px] whitespace-nowrap rounded-full bg-card px-[16px] py-[10px] text-ink no-underline shadow-[inset_0_0_0_1px_var(--color-rule)]";
-  const body = (
-    <>
-      <span className="font-bold">{country}</span>
-      {detail === undefined ? null : (
-        <span className="text-ink-subtle text-xs">{detail}</span>
-      )}
-    </>
-  );
-  return destination.href === undefined ? (
-    <span className={pill} data-fo-hub-pill={destination.iso2}>
-      {body}
-    </span>
-  ) : (
-    <a
-      className={`${pill} hover:shadow-[inset_0_0_0_1.5px_var(--color-ink-3)]`}
-      data-fo-hub-pill={destination.iso2}
-      href={destination.href}
+  return (
+    <li
+      className="border-rule md:py-lg grid grid-cols-1 items-baseline gap-[6px] border-b py-[20px] md:grid-cols-[220px_minmax(0,1fr)] md:gap-x-[32px]"
+      data-fo-hub-destination={destination.iso2}
+      data-fo-hub-linked="false"
     >
-      {body}
-    </a>
+      <Display as="span" size="xl" className="text-ink-muted md:text-[30px]">
+        {country}
+      </Display>
+      <Text as="span" size="md" tone="muted">
+        {noGuide}
+      </Text>
+    </li>
   );
 }
 
@@ -171,47 +186,28 @@ export function DestinationsHubPage({
   const footer = useTranslations("footer");
   const view = hubView(locale, (nameKey) => registryLabel(t, nameKey));
   // The intro's country count is this view's own list (spec 007 §14 A-orchestrator-2026-11-01b,
-  // AC-37; TASK-431): the rows below and the number above are one array, so a hub row added by a
-  // data flip changes both in the same render, with no copy or code change.
+  // AC-37; spec 051 AC-19; TASK-431): the rows below and the number above are one array, so a hub
+  // row added by a data flip changes both in the same render, with no copy or code change.
   const count = view.destinations.length;
   const named = (destination: HubDestinationView): string =>
     countryName(t, destination.nameKey);
-  // Spec 043 §5.3 C, AC-9 (TASK-291): while every destination shares one state, the first screen
-  // says it once, as the caption, and no row carries it; when states differ, every row carries its
-  // own and there is no caption (spec 007 AC-33). A live state never reads as a guide, or the
-  // reverse (R6).
-  const shared = sharedStateKey(view.destinations);
-  const rowState = (destination: HubDestinationView): string | undefined =>
-    shared === undefined ? registryLabel(t, destination.stateKey) : undefined;
-  const regionOf = (destination: HubDestinationView): string | undefined => {
-    const region = view.regions.find((entry) =>
-      entry.destinations.some((member) => member.iso2 === destination.iso2),
-    );
-    return region === undefined
-      ? undefined
-      : registryLabel(t, region.headingKey);
-  };
 
   return (
     <Container as="main" id="main" data-fo-destinations-hub={view.locale}>
       <div className="pb-(--section-fluid)">
-        {/* The first screen (spec 004 §14 A23 R6, A24 clause 2; `all-destinations-*`; TASK-188).
-            From `md` up: on the cream band, one white card holding the eyebrow, the `<h1>` and the
-            state line, with the destinations as pills on its end side. Below `md`: the back link,
-            the `<h1>`, P4's one line and the destinations as ruled rows, each with its own state
-            line. No photograph: the LCP element is the `<h1>` (A23 clause 7). */}
+        {/* The first screen (`d051`): from `md` up, on the cream band, one white letter holding
+            the eyebrow and the `<h1>` on its start side and the region jump list on its end side.
+            Below `md`: the back link, the `<h1>`, the phone intro and the jump list as one row of
+            pill anchors. No photograph: the LCP element is the `<h1>` (A23 clause 7). */}
         <section
           aria-labelledby="destinations-h1"
-          className="md:bg-paper-2 flow-root md:pb-[20px] md:shadow-[0_0_0_100vmax_var(--color-paper-2)] md:[clip-path:inset(0_-100vmax)]"
+          className="md:bg-paper-2 flow-root md:pb-[24px] md:shadow-[0_0_0_100vmax_var(--color-paper-2)] md:[clip-path:inset(0_-100vmax)]"
           data-fo-hub-band
           data-register="cream"
         >
           <CorridorBreadcrumb crumbs={view.breadcrumb} />
-          <div className="md:bg-card md:rounded-letter md:shadow-letter grid grid-cols-1 items-start gap-[8px] pt-[8px] md:mt-[28px] md:grid-cols-12 md:gap-x-[32px] md:px-[52px] md:pt-[48px] md:pb-[40px]">
-            {/* The heading and the pills side by side from `lg`; stacked below it, where half
-                the card set the display H1 under twelve of its own characters (spec 004 AC-118;
-                TASK-248). */}
-            <div className="grid justify-items-start gap-[8px] md:col-span-12 md:gap-[18px] lg:col-span-6">
+          <div className="md:bg-card md:rounded-letter md:shadow-letter grid grid-cols-1 items-start gap-[12px] pt-[4px] md:mt-[24px] md:grid-cols-12 md:gap-x-[32px] md:px-[52px] md:pt-[48px] md:pb-[44px]">
+            <div className="grid justify-items-start gap-[12px] md:col-span-12 md:gap-[18px] lg:col-span-6">
               <Eyebrow className="max-md:hidden">
                 {footer("link.destinations")}
               </Eyebrow>
@@ -230,83 +226,39 @@ export function DestinationsHubPage({
               >
                 {hub("phoneIntro", { count })}
               </Text>
-              {/* The caption: under the `<h1>` from `md`, under the phone intro below it. */}
-              {shared === undefined ? null : (
-                <StateLine
-                  as="p"
-                  hook={{ "data-fo-hub-state-caption": "" }}
-                  live={shared !== GUIDE_STATE_KEY}
-                  text={registryLabel(t, shared)}
-                />
-              )}
             </div>
             {view.empty ? null : (
+              // The region jump list (`.d51-jumps`, `.d51-mjump`): plain anchors to each region's
+              // section, no script. From `md` four ruled rows, the heading over the region's
+              // names; below `md` one horizontal row of pills, the heading alone.
               <ul
-                aria-label={footer("link.destinations")}
-                className="hidden list-none flex-wrap gap-[8px] p-0 md:col-span-12 md:flex lg:col-span-6"
-                data-fo-hub-pills
+                className="md:border-rule flex list-none gap-[8px] p-0 py-[4px] max-md:-mx-(--gutter-s) max-md:[scrollbar-width:none] max-md:overflow-x-auto max-md:overscroll-x-contain max-md:px-(--gutter-s) md:col-span-12 md:grid md:gap-0 md:border-t md:py-0 lg:col-span-6"
+                data-fo-hub-jumps
               >
-                {view.destinations.map((destination) => (
-                  <li key={destination.iso2}>
-                    <DestinationPill
-                      country={named(destination)}
-                      destination={destination}
-                      detail={
-                        shared === undefined &&
-                        destination.stateKey !== GUIDE_STATE_KEY
-                          ? registryLabel(t, destination.stateKey)
-                          : regionOf(destination)
-                      }
-                    />
+                {view.regions.map((region) => (
+                  <li className="flex-none" key={region.region}>
+                    <a
+                      className="bg-card text-ink md:border-rule inline-flex min-h-(--target-min) items-center rounded-full px-[16px] text-sm font-bold whitespace-nowrap shadow-[inset_0_0_0_1px_var(--color-rule)] [text-decoration:none] md:grid md:gap-[2px] md:rounded-none md:border-b md:bg-transparent md:px-0 md:py-[14px] md:font-normal md:whitespace-normal md:shadow-none"
+                      data-fo-hub-jump={region.region}
+                      href={`#${regionAnchor(region)}`}
+                    >
+                      <span className="md:display flex items-center justify-between gap-[12px] md:text-[24px] md:leading-[1.2]">
+                        {registryLabel(t, region.headingKey)}
+                        <Icon
+                          className="text-link flex-none rotate-90 max-md:hidden rtl:-rotate-90"
+                          name="arrow-end"
+                          size={20}
+                        />
+                      </span>
+                      <span className="text-ink-subtle text-sm max-md:hidden">
+                        {region.destinations.map(named).join(" · ")}
+                      </span>
+                    </a>
                   </li>
                 ))}
               </ul>
             )}
           </div>
-          {view.empty ? null : (
-            <ul
-              aria-label={footer("link.destinations")}
-              className="border-rule mt-[16px] list-none border-t p-0 md:hidden"
-              data-fo-hub-phone-rows
-            >
-              {view.destinations.map((destination) => {
-                const state = rowState(destination);
-                const row = (
-                  <>
-                    <Display as="span" size="xl" className="text-[21px]">
-                      {named(destination)}
-                    </Display>
-                    {state === undefined ? null : (
-                      <StateLine
-                        live={destination.stateKey !== GUIDE_STATE_KEY}
-                        text={state}
-                      />
-                    )}
-                  </>
-                );
-                return (
-                  <li className="border-rule border-b" key={destination.iso2}>
-                    {destination.href === undefined ? (
-                      <div className="grid gap-[2px] py-[14px]">{row}</div>
-                    ) : (
-                      <a
-                        className="text-ink relative grid min-h-(--target-min) gap-[2px] py-[14px] pe-[28px] [text-decoration:none]"
-                        data-fo-hub-row={destination.iso2}
-                        href={destination.href}
-                      >
-                        {row}
-                        <Icon
-                          className="text-ink-subtle absolute end-[4px] top-1/2 -translate-y-1/2"
-                          name="chevron-end"
-                          size={18}
-                        />
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
         </section>
 
         {/* The lede, directly under the first screen (A24 clause 2: over two lines, it moves). */}
@@ -317,7 +269,7 @@ export function DestinationsHubPage({
         </div>
 
         {/* The whole-page empty state: every destination as text, named in one sentence and then
-            listed with its state line. It is a page, not a 404 — the URL is in the locale's own
+            listed with its no-guide line. It is a page, not a 404 — the URL is in the locale's own
             navigation (the artboards' "Empty states" block). */}
         {view.empty ? (
           <section data-fo-hub-empty>
@@ -331,13 +283,11 @@ export function DestinationsHubPage({
             </Text>
             <ul className="border-rule mt-lg list-none border-t p-0">
               {view.destinations.map((destination) => (
-                <Destination
+                <EmptyStateDestination
                   country={named(destination)}
                   destination={destination}
                   key={destination.iso2}
                   noGuide={hub("noGuide", { country: named(destination) })}
-                  readGuide={hub("readGuide")}
-                  state={rowState(destination)}
                 />
               ))}
             </ul>
@@ -347,32 +297,27 @@ export function DestinationsHubPage({
         {view.regions.map((region, index) => (
           <section
             aria-labelledby={`hub-region-${region.region}`}
-            className={`max-md:hidden ${index === 0 ? "pt-[56px]" : "pt-[48px] md:pt-(--section-fluid)"}`}
+            className={`scroll-mt-[24px] pt-[36px] ${index === 0 ? "md:pt-[56px]" : "md:pt-[72px]"}`}
             data-fo-hub-region={region.region}
+            id={regionAnchor(region)}
             key={region.region}
           >
-            <Eyebrow className="mb-[14px]">
-              {hub("regionLabel", {
-                region: registryLabel(t, region.headingKey),
-              })}
-            </Eyebrow>
             <Display
               as="h2"
               size="2xl"
               id={`hub-region-${region.region}`}
-              className="mb-lg"
+              className="mb-[10px] text-[26px] leading-[1.15] md:mb-[22px] md:text-[38px]"
             >
               {registryLabel(t, region.headingKey)}
             </Display>
-            <ul className="border-rule list-none border-t p-0">
+            <ul className="border-rule list-none border-t p-0 md:grid md:grid-cols-2 md:gap-x-[32px] md:border-t-0 lg:grid-cols-3">
               {region.destinations.map((destination) => (
-                <Destination
+                <RegionDestination
                   country={named(destination)}
                   destination={destination}
                   key={destination.iso2}
-                  noGuide={hub("noGuide", { country: named(destination) })}
                   readGuide={hub("readGuide")}
-                  state={rowState(destination)}
+                  state={registryLabel(t, destination.stateKey)}
                 />
               ))}
             </ul>

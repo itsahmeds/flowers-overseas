@@ -786,7 +786,7 @@ describe.skipIf(server.url === undefined)(
           await tx`UPDATE fulfillment_partner SET status = status WHERE id = ${partnerId}`;
           const [seeded] = await tx<{ status: string; source: string }[]>`
             INSERT INTO country (iso2, currency_code, vat_rate_bp, iana_zone, status)
-            VALUES ('CZ', 'EUR', 2100, 'Europe/Prague', 'demo') RETURNING status, source`;
+            VALUES ('MC', 'EUR', 2000, 'Europe/Monaco', 'demo') RETURNING status, source`;
           return seeded;
         });
         expect(result).toEqual({ status: "demo", source: "seed" });

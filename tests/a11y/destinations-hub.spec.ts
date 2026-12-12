@@ -77,5 +77,6 @@ test("the hub has one h1, a named breadcrumb and real region headings", async ({
   await expect(
     page.locator("[data-fo-breadcrumb] [aria-current='page']"),
   ).toHaveCount(1);
-  await expect(page.locator("main h2")).toHaveCount(3);
+  // Spec 051 §2.6: four regions, Northern Europe included.
+  await expect(page.locator("main h2")).toHaveCount(4);
 });

@@ -282,14 +282,15 @@ describe.skipIf(server.url === undefined)(
         ).toEqual(["supplyModelMissing"]);
       });
 
-      it("VAT rate: the column is NOT NULL (0002), so the database never holds the missing state", async () => {
+      it("VAT rate not set (nullable since 0073, spec 051)", async () => {
         const country = await built();
-        await expect(
-          fixture(
-            (tx) =>
-              tx`UPDATE country SET vat_rate_bp = NULL WHERE iso2 = ${country.iso2}`,
-          ),
-        ).rejects.toMatchObject({ code: "23502" });
+        await fixture(
+          (tx) =>
+            tx`UPDATE country SET vat_rate_bp = NULL WHERE iso2 = ${country.iso2}`,
+        );
+        expect(
+          (await goLivePreflight(admin, country.iso2, run, SOURCES))?.reasons,
+        ).toEqual(["vatRateMissing"]);
       });
 
       it("the only florist is a demo florist: no real florist, so nothing can be bought", async () => {

@@ -4,7 +4,8 @@
  *
  * The artboards' block order, top to bottom: breadcrumb · the first screen (h1, the state line,
  * the next three dates of the calendar, the authored intro; `CorridorFirstScreen`, TASK-189) ·
- * delivery facts · how we work here · the authored guide · the
+ * delivery facts · on a guide-only guide, the waiting list (spec 051 §2.4, `CorridorWaitlist`,
+ * TASK-663) · how we work here · the authored guide · the
  * occasion calendar · what is sent and what is not · where we deliver · the FAQ · related
  * destinations · the shop entry. **Zero template edits between the two states**: every difference
  * is a branch on data the view model already decided (AC-8).
@@ -39,6 +40,7 @@ import { CorridorGuideBody } from "./CorridorGuideBody.tsx";
 import { CorridorRelated } from "./CorridorRelated.tsx";
 import { CorridorSection } from "./CorridorSection.tsx";
 import { CorridorShopEntry } from "./CorridorShopEntry.tsx";
+import { CorridorWaitlist } from "./CorridorWaitlist.tsx";
 import { countryName, registryLabel } from "./labels.ts";
 
 /**
@@ -119,6 +121,17 @@ export function CorridorPage({
       >
         <CorridorFacts view={view} />
       </CorridorSection>
+
+      {/* The waiting list (spec 051 §2.4, AC-16; the `d051` board): after the facts, because
+          they end on "Not yet" and this is the one thing the reader can do about it. Present only
+          where the route would accept the post and the privacy notice exists. */}
+      {view.waitlist === undefined ? null : (
+        <CorridorWaitlist
+          country={country}
+          view={view}
+          waitlist={view.waitlist}
+        />
+      )}
 
       {/* How we work here — future tense for a destination we have not opened, present tense
           only where a florist is taking our orders. The route: numbered rings joined by a dashed

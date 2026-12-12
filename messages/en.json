@@ -282,24 +282,109 @@
     },
     "state": {
       "deliveringNow": "Delivering now",
-      "guideNotDelivering": "Ordering opens soon"
+      "guideNotDelivering": "Ordering opens soon",
+      "waitingList": "Waiting list open"
+    },
+    "at": {
+      "name": "Austria",
+      "in": "in Austria"
+    },
+    "be": {
+      "name": "Belgium",
+      "in": "in Belgium"
+    },
+    "bg": {
+      "name": "Bulgaria",
+      "in": "in Bulgaria"
+    },
+    "hr": {
+      "name": "Croatia",
+      "in": "in Croatia"
+    },
+    "cy": {
+      "name": "Cyprus",
+      "in": "in Cyprus"
+    },
+    "cz": {
+      "name": "Czech Republic",
+      "in": "in the Czech Republic"
+    },
+    "dk": {
+      "name": "Denmark",
+      "in": "in Denmark"
+    },
+    "ee": {
+      "name": "Estonia",
+      "in": "in Estonia"
+    },
+    "fi": {
+      "name": "Finland",
+      "in": "in Finland"
+    },
+    "gr": {
+      "name": "Greece",
+      "in": "in Greece"
+    },
+    "hu": {
+      "name": "Hungary",
+      "in": "in Hungary"
+    },
+    "ie": {
+      "name": "Ireland",
+      "in": "in Ireland"
+    },
+    "lv": {
+      "name": "Latvia",
+      "in": "in Latvia"
+    },
+    "lt": {
+      "name": "Lithuania",
+      "in": "in Lithuania"
+    },
+    "lu": {
+      "name": "Luxembourg",
+      "in": "in Luxembourg"
+    },
+    "mt": {
+      "name": "Malta",
+      "in": "in Malta"
+    },
+    "pt": {
+      "name": "Portugal",
+      "in": "in Portugal"
+    },
+    "sk": {
+      "name": "Slovakia",
+      "in": "in Slovakia"
+    },
+    "si": {
+      "name": "Slovenia",
+      "in": "in Slovenia"
+    },
+    "se": {
+      "name": "Sweden",
+      "in": "in Sweden"
+    },
+    "gb": {
+      "name": "United Kingdom",
+      "in": "in the United Kingdom"
     }
   },
   "destinationsHub": {
     "seoTitle": "Where we can send flowers",
-    "seoDescription": "{count, plural, one {# country with a guide we wrote ourselves} other {# countries, each with a guide we wrote ourselves}}: what is given, what is never given, and which dates matter in a year there.",
+    "seoDescription": "{count, plural, one {# country. We write its guide first} other {# countries. For each one we write a guide first}}: what is given, what is never given and which dates matter. Ordering opens after that.",
     "h1": "Where we can <em>send flowers</em>",
-    "intro": "{count, plural, one {# country, and we have written a guide to it} other {# countries, and we have written a guide to every one of them}}: what is given, what is never given, how an address is written, and which dates matter in a year there. We write the guide first and open ordering after it.",
-    "regionLabel": "Region · {region}",
+    "intro": "{count, plural, one {# country. We write its guide first} other {# countries. For each one we write a guide first}}: what is given, what is never given, how an address is written and which dates matter. Ordering opens after that.",
     "region": {
-      "centralEurope": "Central Europe",
-      "westernSouthernEurope": "Western and Southern Europe",
-      "southEasternEurope": "South-eastern Europe"
+      "westernEurope": "Western Europe",
+      "northernEurope": "Northern Europe",
+      "southernEurope": "Southern Europe",
+      "centralEasternEurope": "Central and Eastern Europe"
     },
     "readGuide": "Read the guide →",
     "noGuide": "We have not written a guide to {country} in this language yet. When we have, this line becomes a link.",
     "emptyBody": "We have not written a guide in this language yet, so every destination on this page is text. These are the countries we write about: {destinations}. Each guide is written by a person in the language you are reading, which is why this page waits rather than showing you a translation nobody checked.",
-    "phoneIntro": "{count, plural, one {# country with a guide we wrote ourselves} other {# countries, each with a guide we wrote ourselves}}."
+    "phoneIntro": "{count, plural, one {# country. We write its guide first, then open ordering} other {# countries. For each one we write a guide first, then open ordering}}."
   },
   "catalog": {
     "tier": {
@@ -744,6 +829,11 @@
       "friday": "Friday",
       "saturday": "Saturday",
       "sunday": "Sunday"
+    },
+    "waitlist": {
+      "heading": "Hear from us when ordering opens",
+      "body": "Leave your email and we will write once, on the day you can order flowers for delivery {inCountry}.",
+      "jump": "Email me when ordering opens"
     }
   },
   "shop": {

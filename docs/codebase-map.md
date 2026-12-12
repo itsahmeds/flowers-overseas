@@ -14,20 +14,20 @@ with its purpose and owning spec, so you can open the two or three files the tas
 | Area | What it holds | Entries |
 |---|---|---|
 | [Modules](codebase-map/modules.md) | Module barrels (`src/modules/*/index.ts`) with the tests that import them | 23 |
-| [Config](codebase-map/config.md) | Config and datasets (`src/config/`) | 70 |
-| [Routes: shop](codebase-map/routes-shop.md) | Public pages under `src/app/[locale]/`: shop, product, info, header slots | 117 |
+| [Config](codebase-map/config.md) | Config and datasets (`src/config/`) | 71 |
+| [Routes: shop](codebase-map/routes-shop.md) | Public pages under `src/app/[locale]/`: shop, product, info, header slots | 118 |
 | [Routes: buyer](codebase-map/routes-buyer.md) | Checkout, account, tracking and review routes under `src/app/[locale]/` | 88 |
 | [Routes: admin content](codebase-map/routes-admin-content.md) | Admin CMS sections: blog, catalogue, countries, media, feeds, translations | 48 |
 | [Routes: admin operations](codebase-map/routes-admin.md) | Every other `src/app/admin/` route: orders, partners, finance, risk, sign-in | 118 |
-| [Routes: platform](codebase-map/routes-platform.md) | API, vendor portal, dev pages, sitemaps, feeds and the root layout files | 90 |
+| [Routes: platform](codebase-map/routes-platform.md) | API, vendor portal, dev pages, sitemaps, feeds and the root layout files | 91 |
 | [Scripts](codebase-map/scripts.md) | `scripts/*.ts` with the `pnpm` script that runs each | 77 |
 
 ## Test layers (`tests/`)
 
 | Layer | Files |
 |---|---|
-| `tests/unit/` | 743 |
-| `tests/integration/` | 184 |
+| `tests/unit/` | 748 |
+| `tests/integration/` | 186 |
 | `tests/contract/` | 56 |
 | `tests/e2e/` | 113 |
 | `tests/a11y/` | 23 |

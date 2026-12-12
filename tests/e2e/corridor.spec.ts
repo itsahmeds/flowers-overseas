@@ -318,3 +318,101 @@ test.describe("no client island (AC-24, T-25)", () => {
     await context.close();
   });
 });
+
+/**
+ * Spec 051 T-16 (AC-16; TASK-663): the waiting list on a guide-only guide, served. No guide of the
+ * 21 is published yet, so the guide-only page is the fixture `/dev/components/corridor-waitlist`
+ * (`src/app/(dev)/dev/components/corridor-waitlist/page.tsx`: a real guide's prose dressed as
+ * Austria, with the real slot from `corridorWaitlist()`). A shop-set guide is a real page.
+ */
+test.describe("spec 051 T-16: the waiting list on a guide-only guide", () => {
+  const FIXTURE = "/dev/components/corridor-waitlist";
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    test(`with JavaScript off at ${viewport.width} × ${viewport.height}: the form's shape, and the jump link in the first viewport`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        javaScriptEnabled: false,
+        viewport,
+      });
+      const page = await context.newPage();
+      const response = await page.goto(FIXTURE);
+      expect(
+        response?.status(),
+        `${FIXTURE} must be served; is ENABLE_DEV_UI=true on the target?`,
+      ).toBe(200);
+
+      const jump = page.locator("[data-fo-corridor-waitlist-jump]");
+      await expect(jump).toHaveCount(1);
+      await expect(jump).toHaveText("Email me when ordering opens");
+      await expect(jump).toHaveAttribute("href", "#waitlist");
+      await expect(jump).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("[data-fo-corridor-state-line]")).toHaveText(
+        "Waiting list open",
+      );
+
+      const block = page.locator("#waitlist");
+      await expect(block).toHaveCount(1);
+      const form = block.locator("form");
+      await expect(form).toHaveCount(1);
+      await expect(form).toHaveAttribute("action", "/api/waitlist/en/join");
+      await expect(form).toHaveAttribute("method", "post");
+      await expect(form.locator('input[name="country"]')).toHaveValue("at");
+      await expect(form.locator('input[type="email"]')).toHaveCount(1);
+      const box = form.locator('input[type="checkbox"]');
+      await expect(box).toHaveCount(1);
+      await expect(box).not.toBeChecked();
+      await expect(
+        page.getByLabel(
+          /^Email me once when you start delivering to Austria\./u,
+        ),
+      ).toHaveCount(1);
+      await expect(form.locator("a", { hasText: "Privacy" })).toHaveCount(1);
+
+      // The jump reaches the block with no script.
+      await jump.click();
+      await expect(page).toHaveURL(/#waitlist$/u);
+      await expect(form.locator('input[type="email"]')).toBeInViewport();
+      await context.close();
+    });
+  }
+
+  test("sets no cookie, varies on none and is byte-identical with and without fo_dest and fo_consent", async ({
+    request,
+  }) => {
+    const plain = await request.get(FIXTURE, { maxRedirects: 0 });
+    expect(plain.status()).toBe(200);
+    expect(plain.headers()["set-cookie"]).toBeUndefined();
+    expect(plain.headers()["vary"] ?? "").not.toMatch(/cookie/iu);
+    const withCookies = await request.get(FIXTURE, {
+      maxRedirects: 0,
+      headers: {
+        cookie: "fo_dest=at; fo_consent=%7B%22v%22%3A1%2C%22a%22%3Afalse%7D",
+      },
+    });
+    expect(withCookies.headers()["set-cookie"]).toBeUndefined();
+    expect(await withCookies.text()).toBe(await plain.text());
+  });
+
+  test("a shop-set guide renders no form, no block and no jump link", async ({
+    page,
+  }) => {
+    for (const url of [GUIDE_URL, "/en-gb/send-flowers-to/germany"]) {
+      await page.goto(url);
+      await expect(page.locator("form[data-fo-waitlist]"), url).toHaveCount(0);
+      await expect(page.locator("#waitlist"), url).toHaveCount(0);
+      await expect(
+        page.locator("[data-fo-corridor-waitlist-jump]"),
+        url,
+      ).toHaveCount(0);
+      await expect(
+        page.locator("[data-fo-corridor-state-line]"),
+        url,
+      ).toHaveText("Ordering opens soon");
+    }
+  });
+});

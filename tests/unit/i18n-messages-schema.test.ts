@@ -270,6 +270,9 @@ describe("the shipped catalogues and manifests", () => {
     // TASK-384 (spec 004 §14 A-founder-2026-10-24a item 5, the i18n table): the selector's two
     // summaries, `nav.sendingTo*`, sorted in below, until record-approval-384.py.
     // The basket page (spec 010 §14 A-founder-2026-10-22, Appendix A; TASK-349).
+    // TASK-662 and TASK-663 (spec 051 A-orchestrator-2026-12-11a items 1 to 3): the hub intro,
+    // phone line and meta description true at every stage, and the guide waiting list block,
+    // sorted in below, until the orchestrator records them under the delegation.
     "account.credit.available",
     "account.credit.column.added",
     "account.credit.column.amount",
@@ -474,6 +477,9 @@ describe("the shipped catalogues and manifests", () => {
     "consent.cookies.staffSession.purpose",
     // TASK-632 (spec 003 §14 A-orchestrator-2026-12-10c clause 3, AC-56): the seven case keys and
     // the lines that now read `{inCountry}`, until the founder approves them.
+    "corridor.waitlist.body",
+    "corridor.waitlist.heading",
+    "corridor.waitlist.jump",
     "delivery.picker.allBooked",
     "delivery.picker.preview",
     "delivery.picker.unavailable",
@@ -487,6 +493,9 @@ describe("the shipped catalogues and manifests", () => {
     "destinations.nl.in",
     "destinations.pl.in",
     "destinations.ro.in",
+    "destinationsHub.intro",
+    "destinationsHub.phoneIntro",
+    "destinationsHub.seoDescription",
     "emails.account.addEmail.body",
     "emails.account.addEmail.button",
     "emails.account.addEmail.subject",

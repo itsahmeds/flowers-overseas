@@ -74,6 +74,9 @@ function hrefs(html: string): string[] {
   return [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? "");
 }
 
+/** The seven Phase 0 destinations: a guide each; spec 051's 21 have none yet. */
+const SEVEN: readonly string[] = ["PL", "DE", "FR", "ES", "IT", "RO", "NL"];
+
 describe("the verified-reviews section renders nothing until a review exists", () => {
   it("renders nothing in every locale with the shipped provider (AC-15)", () => {
     for (const locale of LOCALES) {
@@ -156,7 +159,7 @@ describe("the destinations grid", () => {
     return match === null ? undefined : text(match[1] ?? "").trim();
   };
 
-  it("names all seven destinations and says the shared state once, as the caption (AC-14; spec 043 AC-9)", () => {
+  it("names all 28 destinations, each with its own state once the states differ (AC-14; spec 043 AC-9; spec 051 Q4)", () => {
     for (const locale of ["en", "en-gb"]) {
       const html = grid(locale);
       const rendered = text(html);
@@ -165,20 +168,23 @@ describe("the destinations grid", () => {
         expect(html, country.iso2).toContain(
           `data-fo-destination="${country.iso2}"`,
         );
-        // No chip carries the state while every destination shares it.
-        expect(text(chip(html, country.iso2)), country.iso2).not.toContain(
-          "Ordering opens soon",
+        // The seven say "Ordering opens soon", spec 051's 21 "Waiting list open", each on its chip.
+        expect(text(chip(html, country.iso2)), country.iso2).toContain(
+          SEVEN.includes(country.iso2)
+            ? "Ordering opens soon"
+            : "Waiting list open",
         );
       }
       // PR 174 item 6: nobody can order yet (no florist signed), so no chip claims delivery.
       expect(rendered, locale).not.toContain("Delivering now");
-      expect(caption(html), locale).toBe("Ordering opens soon");
-      expect(rendered.split("Ordering opens soon"), locale).toHaveLength(2);
+      expect(caption(html), locale).toBeUndefined();
+      expect(rendered.split("Ordering opens soon"), locale).toHaveLength(8);
+      expect(rendered.split("Waiting list open"), locale).toHaveLength(22);
     }
     const html = grid("en");
     // TASK-092 published the seven corridor targets: every destination whose guide exists in
     // this locale is a link, from the same loop and with no markup change (spec 007 AC-20).
-    expect(hrefs(html).length).toBe(COUNTRIES.length);
+    expect(hrefs(html).length).toBe(SEVEN.length);
     for (const href of hrefs(html)) {
       expect(href).toMatch(/^\/en\/send-flowers-to\/[a-z-]+$/);
     }
@@ -219,7 +225,36 @@ describe("the destinations grid", () => {
       );
 
     // Every `sortWeight` is 0 today, so the names' collation decides: no "Poland first".
-    expect(order("en")).toEqual(["FR", "DE", "IT", "NL", "PL", "RO", "ES"]);
+    expect(order("en")).toEqual([
+      "AT",
+      "BE",
+      "BG",
+      "HR",
+      "CY",
+      "CZ",
+      "DK",
+      "EE",
+      "FI",
+      "FR",
+      "DE",
+      "GR",
+      "HU",
+      "IE",
+      "IT",
+      "LV",
+      "LT",
+      "LU",
+      "MT",
+      "NL",
+      "PL",
+      "PT",
+      "RO",
+      "SK",
+      "SI",
+      "ES",
+      "SE",
+      "GB",
+    ]);
     expect(order("en")).toHaveLength(COUNTRIES.length);
   });
 
@@ -265,7 +300,9 @@ describe("the destinations grid", () => {
     expect(item("PL")).toMatch(/class="[^"]*\btext-on-accent\b[^"]*"/u);
     expect(text(item("PL"))).toContain("Delivering now");
     expect(text(html).split("Delivering now")).toHaveLength(2);
-    const others = COUNTRIES.filter((country) => country.iso2 !== "PL");
+    const others = COUNTRIES.filter(
+      (country) => country.iso2 !== "PL" && SEVEN.includes(country.iso2),
+    );
     expect(others).toHaveLength(6);
     for (const country of others) {
       expect(text(item(country.iso2)), country.iso2).toContain(
@@ -276,6 +313,7 @@ describe("the destinations grid", () => {
     // Spec 043 AC-9's mixed half: every chip says its own state and the block has no caption.
     expect(caption(html)).toBeUndefined();
     expect(text(html).split("Ordering opens soon")).toHaveLength(7);
+    expect(text(html).split("Waiting list open")).toHaveLength(22);
   });
 
   it('keeps the `destinations` id, the home\'s anchor for every "where" question', () => {
@@ -306,7 +344,7 @@ describe("the destinations grid", () => {
     expect(hrefs(published)).toEqual(["/en/send-flowers-to/poland"]);
     // Restored: the shipped provider answers from the registry again — seven links in `en`, none
     // in `de`, which is the existence rule and not a second flag.
-    expect(hrefs(grid("en")).length).toBe(COUNTRIES.length);
+    expect(hrefs(grid("en")).length).toBe(SEVEN.length);
     expect(
       staticDestinationStatusProvider
         .list("de", (key) => key)

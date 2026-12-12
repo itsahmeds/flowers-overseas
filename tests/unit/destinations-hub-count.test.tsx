@@ -15,7 +15,9 @@
  *     country noun, no "in Europe", in any catalogue.
  *
  * Red with the count written back into the `en` value (property 3, and property 1's "leading
- * number"); red with the count read from a constant (property 2's fixtures of 8, 2, 5 and 1).
+ * number"); red with the count read from a constant (property 2's fixtures of 29, 2, 5 and 1).
+ * Spec 051 T-19 (TASK-662): 28 with the committed registry, 29 with the one-more fixture, in the
+ * page and in the metadata, through the amendment's intro (A-orchestrator-2026-12-11a item 2).
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -60,8 +62,11 @@ const SITE_LINKS_PATH = "../../src/config/site-links.ts";
 const CONTENT_VIEW_PATH = "../../src/modules/geo/content/view.ts";
 const PARTNERS_PATH = "../../src/modules/geo/partners.ts";
 
-/** The extra destination of the "one more" fixture: the Netherlands' row under its own code. */
-const EXTRA = "BE";
+/**
+ * The extra destination of the "one more" fixture: the Netherlands' row under a code no registry
+ * row holds (Monaco; Belgium became a real destination with spec 051).
+ */
+const EXTRA = "MC";
 const TWIN = "NL";
 
 function readMessages(file: string): Record<string, unknown> {
@@ -257,6 +262,8 @@ describe("T-38: the stated number is the listed rows, with the committed registr
       const hub = await load();
       const page = hub.render(locale);
       expect(page.rows, locale).toBe(COUNTRIES.length);
+      // Spec 051 AC-19: the committed registry lists 28.
+      expect(page.rows, locale).toBe(28);
       expect(hub.listed(locale), locale).toBe(page.rows);
       expect(leadingNumber(page.lede), page.lede).toBe(page.rows);
       expect(leadingNumber(page.phone), page.phone).toBe(page.rows);
@@ -302,9 +309,9 @@ describe("T-38: a fixture registry moves the number, with no message or code cha
   });
 
   const PL_FORMS: readonly (readonly [number, string, string])[] = [
-    [1, "1 kraj z przewodnikiem", "1 kraj, a o nim"],
-    [2, "2 kraje, każdy", "2 kraje, a o każdym"],
-    [5, "5 krajów, każdy", "5 krajów, a o każdym"],
+    [1, "1 kraj. Najpierw piszemy o nim", "1 kraj. Najpierw piszemy o nim"],
+    [2, "2 kraje. O każdym", "2 kraje. O każdym"],
+    [5, "5 krajów. O każdym", "5 krajów. O każdym"],
   ];
   for (const [size, phone, lede] of PL_FORMS) {
     it(`pl states ${size} with its own plural form (one, few, many)`, async () => {
@@ -322,14 +329,16 @@ describe("T-38: a fixture registry moves the number, with no message or code cha
   it("en states one country in the singular, and five in the plural", async () => {
     const one = await withRegistry((countries) => countries.slice(0, 1));
     expect(one.render("en").phone).toBe(
-      "1 country with a guide we wrote ourselves.",
+      "1 country. We write its guide first, then open ordering.",
     );
-    expect(await one.description("en")).toMatch(/^1 country with a guide/u);
+    expect(await one.description("en")).toMatch(
+      /^1 country\. We write its guide first:/u,
+    );
     const five = await withRegistry((countries) => countries.slice(0, 5));
     expect(five.render("en").phone).toBe(
-      "5 countries, each with a guide we wrote ourselves.",
+      "5 countries. For each one we write a guide first, then open ordering.",
     );
-    expect(five.render("de").phone).toMatch(/^5 Länder, jedes mit/u);
+    expect(five.render("de").phone).toMatch(/^5 Länder\. Für jedes/u);
   });
 
   it("a destination whose guide is withdrawn by data stays listed and counted", async () => {
@@ -388,15 +397,40 @@ describe("T-38: no value of the three keys carries a country count", () => {
   });
 });
 
-describe("T-38: the new English is unreviewed until the delegated record run", () => {
+/**
+ * Spec 051 §13 A-orchestrator-2026-12-11a item 2 (TASK-662): the intro, the meta description and
+ * the phone line are true at every stage. They count the destinations listed and never claim a
+ * guide exists for each: before the checking pass 21 of the 28 have none.
+ */
+describe("T-38, spec 051 AC-19: the English is the amendment's, unreviewed until the delegated record run", () => {
   const NEW_EN: Readonly<Record<(typeof KEYS)[number], string>> = {
     seoDescription:
-      "{count, plural, one {# country with a guide we wrote ourselves} other {# countries, each with a guide we wrote ourselves}}: what is given, what is never given, and which dates matter in a year there.",
+      "{count, plural, one {# country. We write its guide first} other {# countries. For each one we write a guide first}}: what is given, what is never given and which dates matter. Ordering opens after that.",
     intro:
-      "{count, plural, one {# country, and we have written a guide to it} other {# countries, and we have written a guide to every one of them}}: what is given, what is never given, how an address is written, and which dates matter in a year there. We write the guide first and open ordering after it.",
+      "{count, plural, one {# country. We write its guide first} other {# countries. For each one we write a guide first}}: what is given, what is never given, how an address is written and which dates matter. Ordering opens after that.",
     phoneIntro:
-      "{count, plural, one {# country with a guide we wrote ourselves} other {# countries, each with a guide we wrote ourselves}}.",
+      "{count, plural, one {# country. We write its guide first, then open ordering} other {# countries. For each one we write a guide first, then open ordering}}.",
   };
+
+  it("claims no guide for every country, in any catalogue (the 21 have none yet)", () => {
+    for (const locale of ["en", "de", "pl"]) {
+      for (const key of KEYS) {
+        const value = hubValue(locale, key) ?? "";
+        expect(value, `${locale} ${key}`).not.toMatch(
+          /with a guide we wrote|written a guide to every|guide to it\b|mit einem Ratgeber, den wir|zu jedem haben wir|z przewodnikiem, który|o każdym z nich napisaliśmy/u,
+        );
+      }
+    }
+    // The amendment's English intro, rendered at 28.
+    expect(
+      hubValue("en", "intro")?.replace(
+        /\{count, plural, one \{[^}]*\} other \{# ([^}]*)\}\}/u,
+        "28 $1",
+      ),
+    ).toBe(
+      "28 countries. For each one we write a guide first: what is given, what is never given, how an address is written and which dates matter. Ordering opens after that.",
+    );
+  });
   const DELEGATED =
     /^founder \(delegated\), \d{4}-\d{2}-\d{2}: recorded by the orchestrator with record-approval-(?:431|504|548)\.py /u;
   const hash = (value: string): string =>

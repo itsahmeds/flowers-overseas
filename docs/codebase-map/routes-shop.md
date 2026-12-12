@@ -97,6 +97,7 @@ Public pages under `src/app/[locale]/`: shop, product, info, header slots. Paths
 | `[locale]/business-route.tsx` | The business page's route, one file per locale… | 048 |
 | `[locale]/corporate-flowers/page.tsx` | `/{locale}/corporate-flowers`: the business… | 048 |
 | `[locale]/corporate-flowers/sent/page.tsx` | `/{locale}/corporate-flowers/sent`: the… | 048 |
+| `[locale]/corridor-waitlist.ts` | The guide's waiting-list slot, composed where… | 051 |
 | `[locale]/country-listing.tsx` | The country category's and the country… | 008 |
 | `[locale]/country-shop-root.tsx` | The country shop root's head and body, once,… | 007 |
 | `[locale]/dla-kwiaciarni/zglos-sie/page.tsx` | `/{locale}/dla-kwiaciarni/zglos-sie`: The… | 011 |

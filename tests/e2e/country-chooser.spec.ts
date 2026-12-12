@@ -119,7 +119,8 @@ test.describe("the chooser page (AC-77, T-83)", () => {
       );
       expect(page.html).toContain("<main");
       expect(page.html).not.toMatch(/role="dialog"|aria-modal|<dialog\b/u);
-      expect(mainOf(page.html).match(/<option value="/gu)).toHaveLength(7);
+      // Every registry country, spec 051's 21 included.
+      expect(mainOf(page.html).match(/<option value="/gu)).toHaveLength(28);
       expect(mainOf(page.html)).toContain(
         "We will remember this country on this device. Change it any time under Sending to.",
       );
@@ -197,12 +198,60 @@ test.describe("the choice (AC-78, T-84)", () => {
     expect(page.status).toBe(200);
     expect(page.setCookies).toEqual([]);
     expect(page.html).toContain("We could not find “Swedn”.");
+    // Sweden is a registry country since spec 051, the nearest name; Spain is the next.
     expect(page.html).toMatch(
-      /Did you mean <a[^>]*href="\/en\/choose-country\/es\/product\/vistula-red"[^>]*rel="nofollow"[^>]*>Spain<\/a>\?/u,
+      /Did you mean <a[^>]*href="\/en\/choose-country\/se\/product\/vistula-red"[^>]*rel="nofollow"[^>]*>Sweden<\/a>/u,
+    );
+    expect(page.html).toMatch(
+      /<a[^>]*href="\/en\/choose-country\/es\/product\/vistula-red"[^>]*rel="nofollow"[^>]*>Spain<\/a>\?/u,
     );
     expect(page.html.match(/data-fo-choose-country="[a-z]{2}"/gu)).toHaveLength(
       7,
     );
+  });
+
+  /**
+   * Spec 051 T-22 (AC-22; TASK-663): the picker's buttons stay the shop set, its datalist names
+   * the 28, and choosing a destination of the 21 answers the not-live page with the waitlist form.
+   * Sweden has no published guide in any locale yet, so the page links none (a guide that does not
+   * exist is never linked; spec 004 AC-14).
+   */
+  test("spec 051 T-22: choosing Sweden answers the not-live page with the waitlist form", async ({
+    request,
+  }) => {
+    const chooser = await get(request, CHOOSER);
+    const main = mainOf(chooser.html);
+    expect(
+      [...main.matchAll(/data-fo-choose-country="([a-z]{2})"/gu)]
+        .map((match) => match[1])
+        .sort(),
+    ).toEqual(SHOP.map(({ code }) => code).sort());
+    expect(main.match(/<option value="/gu)).toHaveLength(28);
+    expect(main).toContain('<option value="Sweden">');
+
+    for (const url of [`${CHOICE}?to=Sweden`, `${CHOICE}?to=se`]) {
+      const answer = await get(request, url);
+      expect(answer.status, url).toBe(303);
+      expect(answer.setCookies, url).toEqual([]);
+      const landing = pathOf(answer.location) ?? "";
+      const page = await get(request, landing);
+      expect(page.status, landing).toBe(200);
+      expect(page.headers["x-robots-tag"], landing).toBe("noindex, nofollow");
+      const body = mainOf(page.html);
+      expect(body).toMatch(
+        /<h1[^>]*>We don(?:'|&#x27;|’)t deliver to Sweden yet\.<\/h1>/u,
+      );
+      expect(body).toMatch(
+        /<form action="\/api\/waitlist\/en\/join"[^>]*method="post"[^>]*data-fo-waitlist/u,
+      );
+      expect(body).toContain(
+        '<input type="hidden" name="country" value="se"/>',
+      );
+      expect(body.match(/<input[^>]*type="checkbox"/gu)).toHaveLength(1);
+      // No guide to Sweden exists in `en` yet, so nothing links one.
+      expect(body).not.toContain("/en/send-flowers-to/sweden");
+      expect(body).not.toMatch(/data-fo-product|€|£|zł/u);
+    }
   });
 
   test("choosing Germany on /pl keeps /pl (AC-89)", async ({ request }) => {

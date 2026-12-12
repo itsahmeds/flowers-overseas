@@ -8,9 +8,10 @@
  *     authored guides; `de`/`pl` have none (§13 Q1), so the German and Polish hubs render the
  *     same seven destinations as text and link nothing. A link that ignored the locale would be
  *     a link to the router's own 404 (spec 004 AC-14).
- *  2. **The grouping is the founder's 2026-09-15 ruling (b)**, in its order, with the order
- *     *inside* a group coming from `collator(locale)` over the translated names — and a group
- *     with nothing to link to is not rendered at all.
+ *  2. **The grouping is spec 051 §2.6's four regions** (which replaced the founder's 2026-09-15
+ *     ruling (b)), in its order, with the order *inside* a group coming from `collator(locale)`
+ *     over the translated names; a region with no guide in the locale still lists its members as
+ *     text, and only a locale with no guide at all renders the empty state instead (T-19).
  *  3. **The flip is data.** Unpublishing a country's guide removes its URL and its link from the
  *     hub, the finder and the grid at once, through the same predicate and with no template edit
  *     (AC-7's "a new country is data"; the `git diff --stat src/app` half of T-08 is recorded in
@@ -34,6 +35,9 @@ const LOCALES = ["en", "en-gb", "de", "pl"] as const;
 
 /** `alternatesFor()` refuses a non-`https` origin, so the cluster assertions use the real one. */
 const BASE_URL = "https://flowersoverseas.com";
+
+/** The destinations whose guide is published: the seven (spec 051's 21 are text until theirs). */
+const PUBLISHED = COUNTRIES.filter((country) => country.guidePublished);
 
 /** Every namespace the hub resolves — the page is server-rendered, so it gets the catalogue. */
 function render(locale: string): string {
@@ -80,7 +84,10 @@ describe("the hub's view model (AC-20)", () => {
         expect(view.regions, locale).toEqual([]);
         expect(view.anyReviewed, locale).toBe(false);
       } else {
-        expect(linked.length, locale).toBe(COUNTRIES.length);
+        // Spec 051: the 21 new destinations are listed as text until their guides are published.
+        expect(linked.length, locale).toBe(
+          COUNTRIES.filter((country) => country.guidePublished).length,
+        );
         expect(view.empty, locale).toBe(false);
         expect(view.anyReviewed, locale).toBe(true);
       }
@@ -89,32 +96,77 @@ describe("the hub's view model (AC-20)", () => {
 
   it("groups the destinations the way the founder ruled, in that order", () => {
     const view = hubView("en", (nameKey) => nameKey);
+    // Spec 051 §2.6's four, in that order: a locale that links anything draws every region with
+    // a member, Northern Europe's rows as text until a guide exists (TASK-662 redraws the hub).
     expect(view.regions.map((region) => region.region)).toEqual([
-      ...countryRegions,
+      "westernEurope",
+      "northernEurope",
+      "southernEurope",
+      "centralEasternEurope",
     ]);
     const members = (region: string): string[] =>
       view.regions
         .find((candidate) => candidate.region === region)
         ?.destinations.map((destination) => destination.iso2) ?? [];
-    expect(members("centralEurope").sort()).toEqual(["DE", "NL", "PL"]);
-    expect(members("westernSouthernEurope").sort()).toEqual(["ES", "FR", "IT"]);
-    expect(members("southEasternEurope")).toEqual(["RO"]);
+    // Spec 051 §2.6: a region with a page here lists every member, linked or as text.
+    expect(members("westernEurope").sort()).toEqual([
+      "AT",
+      "BE",
+      "DE",
+      "FR",
+      "LU",
+      "NL",
+    ]);
+    expect(members("northernEurope").sort()).toEqual([
+      "DK",
+      "EE",
+      "FI",
+      "GB",
+      "IE",
+      "LT",
+      "LV",
+      "SE",
+    ]);
+    expect(members("southernEurope").sort()).toEqual([
+      "CY",
+      "ES",
+      "GR",
+      "HR",
+      "IT",
+      "MT",
+      "PT",
+      "SI",
+    ]);
+    expect(members("centralEasternEurope").sort()).toEqual([
+      "BG",
+      "CZ",
+      "HU",
+      "PL",
+      "RO",
+      "SK",
+    ]);
   });
 
   it("orders each group by `collator(locale)` over the reader's own names, not the registry", () => {
     const names: Readonly<Record<string, string>> = {
-      "destinations.pl.name": "Polen",
+      "destinations.at.name": "Österreich",
+      "destinations.be.name": "Belgien",
+      "destinations.fr.name": "Frankreich",
       "destinations.de.name": "Deutschland",
+      "destinations.lu.name": "Luxemburg",
       "destinations.nl.name": "Niederlande",
     };
     const view = hubView("en", (nameKey) => names[nameKey] ?? nameKey);
-    const central = view.regions.find(
-      (region) => region.region === "centralEurope",
+    const western = view.regions.find(
+      (region) => region.region === "westernEurope",
     );
-    expect(central?.destinations.map((d) => d.iso2)).toEqual([
+    expect(western?.destinations.map((d) => d.iso2)).toEqual([
+      "BE",
       "DE",
+      "FR",
+      "LU",
       "NL",
-      "PL",
+      "AT",
     ]);
   });
 
@@ -149,31 +201,132 @@ describe("the hub's view model (AC-20)", () => {
   });
 });
 
+/**
+ * Spec 051 T-19 (AC-19; A-orchestrator-2026-12-11a items 1 and 3; TASK-662): `hubView()` with a
+ * stub name function lists all 28 under the four regions in §2.6's order, each region's rows in
+ * collation order, each row a link iff its guide exists in the locale, and the state per row.
+ */
+describe("spec 051 T-19: the hub at 28", () => {
+  const PRICED = new Set(["PL", "DE", "FR", "ES", "IT", "RO", "NL"]);
+
+  it("lists 28 under the four regions, in order, each region sorted by the stub's names", () => {
+    // A stub that sorts by code reversed: the order must follow the names, never the registry.
+    const stub = (nameKey: string): string =>
+      [...(nameKey.split(".")[1] ?? "")].reverse().join("");
+    for (const locale of ["en", "en-gb"]) {
+      const view = hubView(locale, stub);
+      expect(view.destinations, locale).toHaveLength(28);
+      expect(
+        view.regions.map((region) => region.region),
+        locale,
+      ).toEqual([
+        "westernEurope",
+        "northernEurope",
+        "southernEurope",
+        "centralEasternEurope",
+      ]);
+      for (const region of view.regions) {
+        const names = region.destinations.map((d) =>
+          stub(`x.${d.iso2.toLowerCase()}`),
+        );
+        expect(names, `${locale} ${region.region}`).toEqual(
+          [...names].sort((a, b) => a.localeCompare(b, "en")),
+        );
+      }
+      expect(
+        view.regions.flatMap((region) => region.destinations).length,
+        locale,
+      ).toBe(28);
+    }
+  });
+
+  it("links a row iff its guide exists in the locale, and states each row's own state", () => {
+    for (const locale of ["en", "en-gb"]) {
+      const view = hubView(locale, (nameKey) => nameKey);
+      for (const destination of view.destinations) {
+        const published = PUBLISHED.some(
+          (country) => country.iso2 === destination.iso2,
+        );
+        expect(destination.href !== undefined, destination.iso2).toBe(
+          published,
+        );
+        expect(destination.stateKey, `${locale} ${destination.iso2}`).toBe(
+          PRICED.has(destination.iso2)
+            ? "destinations.state.guideNotDelivering"
+            : "destinations.state.waitingList",
+        );
+      }
+    }
+  });
+
+  it("keeps the region with no guide in the locale, as text rows (Northern Europe before its batch)", () => {
+    const northern = hubView("en-gb", (nameKey) => nameKey).regions.find(
+      (region) => region.region === "northernEurope",
+    );
+    expect(northern?.destinations).toHaveLength(8);
+    expect(northern?.destinations.every((d) => d.href === undefined)).toBe(
+      true,
+    );
+    const html = render("en-gb");
+    const section =
+      /data-fo-hub-region="northernEurope"[\s\S]*?<\/section>/u.exec(
+        html,
+      )?.[0] ?? "";
+    expect([...section.matchAll(/data-fo-hub-linked="false"/gu)]).toHaveLength(
+      8,
+    );
+    expect(section).toContain("<h2");
+    expect(section).not.toContain("href=");
+  });
+});
+
 describe("the hub, rendered (T-08, AC-19, AC-20)", () => {
   it("renders one `h1`, the intro and one region section per group in `en`", () => {
     const html = render("en");
     expect([...html.matchAll(/<h1/g)]).toHaveLength(1);
     expect(text(html)).toContain("Where we can send flowers");
-    for (const region of countryRegions) {
-      expect(html, region).toContain(`data-fo-hub-region="${region}"`);
-    }
+    // Spec 051 §2.6's four, Northern Europe too: its eight rows are text until a guide exists.
+    expect(
+      [...html.matchAll(/data-fo-hub-region="([A-Za-z]+)"/g)].map(
+        (match) => match[1],
+      ),
+    ).toEqual([
+      "westernEurope",
+      "northernEurope",
+      "southernEurope",
+      "centralEasternEurope",
+    ]);
     expect([...html.matchAll(/<h2/g)]).toHaveLength(countryRegions.length);
-    expect(html).not.toContain("data-fo-hub-empty");
-  });
-
-  it("links every destination that has a page, as a real `<a>`", () => {
-    const html = render("en");
     for (const country of COUNTRIES) {
       expect(html, country.iso2).toContain(
         `data-fo-hub-destination="${country.iso2}"`,
       );
     }
+    expect(html).not.toContain("data-fo-hub-empty");
+  });
+
+  it("links every destination that has a page, as a real `<a>`", () => {
+    const html = render("en");
+    for (const country of PUBLISHED) {
+      expect(html, country.iso2).toContain(
+        `data-fo-hub-destination="${country.iso2}"`,
+      );
+    }
     expect([...html.matchAll(/data-fo-hub-linked="true"/g)]).toHaveLength(
-      COUNTRIES.length,
+      PUBLISHED.length,
     );
-    for (const href of hrefs(html).filter((href) => href !== "/en")) {
+    // Besides the breadcrumb's home crumb and the four region jumps (in-page anchors), every link
+    // is a guide.
+    const guides = hrefs(html).filter(
+      (href) => href !== "/en" && !href.startsWith("#"),
+    );
+    expect(guides).toHaveLength(PUBLISHED.length);
+    for (const href of guides) {
       expect(href).toMatch(/^\/en\/send-flowers-to\/[a-z-]+$/);
     }
+    expect(hrefs(html).filter((href) => href.startsWith("#"))).toEqual(
+      countryRegions.map((region) => `#hub-${region}`),
+    );
   });
 
   it("draws a linked destination as one whole-tile `<a>`, named by the country alone", () => {
@@ -186,7 +339,7 @@ describe("the hub, rendered (T-08, AC-19, AC-20)", () => {
         /<li data-fo-hub-destination="([A-Z]{2})" data-fo-hub-linked="true"><a([^>]*)>/g,
       ),
     ];
-    expect(tiles).toHaveLength(COUNTRIES.length);
+    expect(tiles).toHaveLength(PUBLISHED.length);
     for (const [, iso2 = "", attributes = ""] of tiles) {
       expect(attributes, iso2).toContain(
         `aria-labelledby="hub-destination-${iso2.toLowerCase()}"`,
@@ -289,10 +442,14 @@ describe("a new country is data (AC-7; T-08)", () => {
         { baseUrl: BASE_URL },
       ).length,
     ).toBeGreaterThan(0);
-    // Every other destination is untouched.
+    // Every other destination is untouched: each published guide keeps its link.
     expect(
       view.destinations
-        .filter((d) => d.iso2 !== "DE")
+        .filter(
+          (d) =>
+            d.iso2 !== "DE" &&
+            PUBLISHED.some((country) => country.iso2 === d.iso2),
+        )
         .every((d) => d.href !== undefined),
     ).toBe(true);
   });

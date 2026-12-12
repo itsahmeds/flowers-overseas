@@ -973,6 +973,11 @@
         "twoTitle": "Unser Florist in {country} bindet den Strauß"
       }
     },
+    "waitlist": {
+      "body": "Hinterlassen Sie Ihre E-Mail-Adresse, und wir schreiben Ihnen ein einziges Mal, an dem Tag, an dem Sie Blumen zur Lieferung {inCountry} bestellen können.",
+      "heading": "Erfahren Sie es, sobald Bestellungen möglich sind",
+      "jump": "Per E-Mail benachrichtigen, sobald Bestellungen möglich sind"
+    },
     "weekday": {
       "friday": "Freitag",
       "monday": "Montag",
@@ -1015,21 +1020,89 @@
     }
   },
   "destinations": {
+    "at": {
+      "in": "in Österreich",
+      "name": "Österreich"
+    },
+    "be": {
+      "in": "in Belgien",
+      "name": "Belgien"
+    },
+    "bg": {
+      "in": "in Bulgarien",
+      "name": "Bulgarien"
+    },
+    "cy": {
+      "in": "auf Zypern",
+      "name": "Zypern"
+    },
+    "cz": {
+      "in": "in Tschechien",
+      "name": "Tschechien"
+    },
     "de": {
       "in": "in Deutschland",
       "name": "Deutschland"
+    },
+    "dk": {
+      "in": "in Dänemark",
+      "name": "Dänemark"
+    },
+    "ee": {
+      "in": "in Estland",
+      "name": "Estland"
     },
     "es": {
       "in": "in Spanien",
       "name": "Spanien"
     },
+    "fi": {
+      "in": "in Finnland",
+      "name": "Finnland"
+    },
     "fr": {
       "in": "in Frankreich",
       "name": "Frankreich"
     },
+    "gb": {
+      "in": "im Vereinigten Königreich",
+      "name": "Vereinigtes Königreich"
+    },
+    "gr": {
+      "in": "in Griechenland",
+      "name": "Griechenland"
+    },
+    "hr": {
+      "in": "in Kroatien",
+      "name": "Kroatien"
+    },
+    "hu": {
+      "in": "in Ungarn",
+      "name": "Ungarn"
+    },
+    "ie": {
+      "in": "in Irland",
+      "name": "Irland"
+    },
     "it": {
       "in": "in Italien",
       "name": "Italien"
+    },
+    "lt": {
+      "in": "in Litauen",
+      "name": "Litauen"
+    },
+    "lu": {
+      "in": "in Luxemburg",
+      "name": "Luxemburg"
+    },
+    "lv": {
+      "in": "in Lettland",
+      "name": "Lettland"
+    },
+    "mt": {
+      "in": "auf Malta",
+      "name": "Malta"
     },
     "nl": {
       "in": "in den Niederlanden",
@@ -1040,29 +1113,46 @@
       "in": "in Polen",
       "name": "Polen"
     },
+    "pt": {
+      "in": "in Portugal",
+      "name": "Portugal"
+    },
     "ro": {
       "in": "in Rumänien",
       "name": "Rumänien"
     },
+    "se": {
+      "in": "in Schweden",
+      "name": "Schweden"
+    },
+    "si": {
+      "in": "in Slowenien",
+      "name": "Slowenien"
+    },
+    "sk": {
+      "in": "in der Slowakei",
+      "name": "Slowakei"
+    },
     "state": {
       "deliveringNow": "Wir liefern",
-      "guideNotDelivering": "Bald bestellbar"
+      "guideNotDelivering": "Bald bestellbar",
+      "waitingList": "Warteliste offen"
     }
   },
   "destinationsHub": {
     "emptyBody": "In dieser Sprache gibt es noch keinen Ratgeber, deshalb ist jedes Ziel auf dieser Seite nur Text. Über diese Länder schreiben wir: {destinations}. Jeder Ratgeber wird von einem Menschen in der Sprache geschrieben, die Sie gerade lesen. Darum wartet diese Seite lieber, als Ihnen eine Übersetzung zu zeigen, die niemand geprüft hat.",
     "h1": "Wohin wir <em>Blumen senden</em> können",
-    "intro": "{count, plural, one {# Land, und dazu haben wir einen Ratgeber geschrieben} other {# Länder, und zu jedem haben wir einen Ratgeber geschrieben}}: was man schenkt, was man nie schenkt, wie eine Adresse geschrieben wird und welche Daten dort im Jahr zählen. Wir schreiben zuerst den Ratgeber und öffnen danach die Bestellungen.",
+    "intro": "{count, plural, one {# Land. Wir schreiben zuerst seinen Ratgeber} other {# Länder. Für jedes schreiben wir zuerst einen Ratgeber}}: was man schenkt, was man nie schenkt, wie eine Adresse geschrieben wird und welche Daten zählen. Bestellungen öffnen wir danach.",
     "noGuide": "Einen Ratgeber zu {country} gibt es in dieser Sprache noch nicht. Sobald er fertig ist, wird diese Zeile zum Link.",
-    "phoneIntro": "{count, plural, one {# Land mit einem Ratgeber, den wir selbst geschrieben haben} other {# Länder, jedes mit einem Ratgeber, den wir selbst geschrieben haben}}.",
+    "phoneIntro": "{count, plural, one {# Land. Wir schreiben zuerst seinen Ratgeber, dann öffnen wir die Bestellungen} other {# Länder. Für jedes schreiben wir zuerst einen Ratgeber, dann öffnen wir die Bestellungen}}.",
     "readGuide": "Zum Ratgeber →",
     "region": {
-      "centralEurope": "Mitteleuropa",
-      "southEasternEurope": "Südosteuropa",
-      "westernSouthernEurope": "West- und Südeuropa"
+      "centralEasternEurope": "Mittel- und Osteuropa",
+      "northernEurope": "Nordeuropa",
+      "southernEurope": "Südeuropa",
+      "westernEurope": "Westeuropa"
     },
-    "regionLabel": "Region · {region}",
-    "seoDescription": "{count, plural, one {# Land mit einem Ratgeber, den wir selbst geschrieben haben} other {# Länder, jedes mit einem Ratgeber, den wir selbst geschrieben haben}}: was man schenkt, was man nie schenkt und welche Daten dort im Jahr zählen.",
+    "seoDescription": "{count, plural, one {# Land. Wir schreiben zuerst seinen Ratgeber} other {# Länder. Für jedes schreiben wir zuerst einen Ratgeber}}: was man schenkt, was man nie schenkt und welche Daten zählen. Bestellungen öffnen wir danach.",
     "seoTitle": "Wohin wir Blumen senden können"
   },
   "emails": {

@@ -973,6 +973,11 @@
         "twoTitle": "{country}: bukiet układa nasz florysta na miejscu"
       }
     },
+    "waitlist": {
+      "body": "Zostaw swój e-mail, a napiszemy jeden raz, w dniu, w którym będzie można zamówić kwiaty z dostawą {inCountry}.",
+      "heading": "Damy znać, gdy ruszą zamówienia",
+      "jump": "Powiadom mnie, gdy ruszą zamówienia"
+    },
     "weekday": {
       "friday": "Piątek",
       "monday": "Poniedziałek",
@@ -1015,21 +1020,89 @@
     }
   },
   "destinations": {
+    "at": {
+      "in": "w Austrii",
+      "name": "Austria"
+    },
+    "be": {
+      "in": "w Belgii",
+      "name": "Belgia"
+    },
+    "bg": {
+      "in": "w Bułgarii",
+      "name": "Bułgaria"
+    },
+    "cy": {
+      "in": "na Cyprze",
+      "name": "Cypr"
+    },
+    "cz": {
+      "in": "w Czechach",
+      "name": "Czechy"
+    },
     "de": {
       "in": "w Niemczech",
       "name": "Niemcy"
+    },
+    "dk": {
+      "in": "w Danii",
+      "name": "Dania"
+    },
+    "ee": {
+      "in": "w Estonii",
+      "name": "Estonia"
     },
     "es": {
       "in": "w Hiszpanii",
       "name": "Hiszpania"
     },
+    "fi": {
+      "in": "w Finlandii",
+      "name": "Finlandia"
+    },
     "fr": {
       "in": "we Francji",
       "name": "Francja"
     },
+    "gb": {
+      "in": "w Wielkiej Brytanii",
+      "name": "Wielka Brytania"
+    },
+    "gr": {
+      "in": "w Grecji",
+      "name": "Grecja"
+    },
+    "hr": {
+      "in": "w Chorwacji",
+      "name": "Chorwacja"
+    },
+    "hu": {
+      "in": "na Węgrzech",
+      "name": "Węgry"
+    },
+    "ie": {
+      "in": "w Irlandii",
+      "name": "Irlandia"
+    },
     "it": {
       "in": "we Włoszech",
       "name": "Włochy"
+    },
+    "lt": {
+      "in": "na Litwie",
+      "name": "Litwa"
+    },
+    "lu": {
+      "in": "w Luksemburgu",
+      "name": "Luksemburg"
+    },
+    "lv": {
+      "in": "na Łotwie",
+      "name": "Łotwa"
+    },
+    "mt": {
+      "in": "na Malcie",
+      "name": "Malta"
     },
     "nl": {
       "in": "w Holandii",
@@ -1040,29 +1113,46 @@
       "in": "w Polsce",
       "name": "Polska"
     },
+    "pt": {
+      "in": "w Portugalii",
+      "name": "Portugalia"
+    },
     "ro": {
       "in": "w Rumunii",
       "name": "Rumunia"
     },
+    "se": {
+      "in": "w Szwecji",
+      "name": "Szwecja"
+    },
+    "si": {
+      "in": "w Słowenii",
+      "name": "Słowenia"
+    },
+    "sk": {
+      "in": "na Słowacji",
+      "name": "Słowacja"
+    },
     "state": {
       "deliveringNow": "Dostarczamy",
-      "guideNotDelivering": "Zamówienia wkrótce"
+      "guideNotDelivering": "Zamówienia wkrótce",
+      "waitingList": "Lista oczekujących otwarta"
     }
   },
   "destinationsHub": {
     "emptyBody": "Nie mamy jeszcze przewodnika w tym języku, więc każdy kierunek na tej stronie to sam tekst. Piszemy o tych krajach: {destinations}. Każdy przewodnik pisze człowiek, w języku, w którym go czytasz. Dlatego ta strona woli poczekać, niż pokazać Ci tłumaczenie, którego nikt nie sprawdził.",
     "h1": "Dokąd możemy <em>wysłać kwiaty</em>",
-    "intro": "{count, plural, one {# kraj, a o nim napisaliśmy przewodnik} few {# kraje, a o każdym z nich napisaliśmy przewodnik} many {# krajów, a o każdym z nich napisaliśmy przewodnik} other {# kraju, a o każdym z nich napisaliśmy przewodnik}}: co się daje, czego nigdy się nie daje, jak pisze się adres i które daty liczą się tam w ciągu roku. Najpierw piszemy przewodnik, a zamówienia otwieramy po nim.",
+    "intro": "{count, plural, one {# kraj. Najpierw piszemy o nim przewodnik} few {# kraje. O każdym najpierw piszemy przewodnik} many {# krajów. O każdym najpierw piszemy przewodnik} other {# kraju. O każdym najpierw piszemy przewodnik}}: co się daje, czego nigdy się nie daje, jak pisze się adres i które daty się liczą. Zamówienia otwieramy potem.",
     "noGuide": "{country}: nie mamy jeszcze przewodnika w tym języku. Kiedy powstanie, ta linia stanie się linkiem.",
-    "phoneIntro": "{count, plural, one {# kraj z przewodnikiem, który napisaliśmy sami} few {# kraje, każdy z przewodnikiem, który napisaliśmy sami} many {# krajów, każdy z przewodnikiem, który napisaliśmy sami} other {# kraju, każdy z przewodnikiem, który napisaliśmy sami}}.",
+    "phoneIntro": "{count, plural, one {# kraj. Najpierw piszemy o nim przewodnik, potem otwieramy zamówienia} few {# kraje. O każdym najpierw piszemy przewodnik, potem otwieramy zamówienia} many {# krajów. O każdym najpierw piszemy przewodnik, potem otwieramy zamówienia} other {# kraju. O każdym najpierw piszemy przewodnik, potem otwieramy zamówienia}}.",
     "readGuide": "Czytaj przewodnik →",
     "region": {
-      "centralEurope": "Europa Środkowa",
-      "southEasternEurope": "Europa Południowo-Wschodnia",
-      "westernSouthernEurope": "Europa Zachodnia i Południowa"
+      "centralEasternEurope": "Europa Środkowo-Wschodnia",
+      "northernEurope": "Europa Północna",
+      "southernEurope": "Europa Południowa",
+      "westernEurope": "Europa Zachodnia"
     },
-    "regionLabel": "Region · {region}",
-    "seoDescription": "{count, plural, one {# kraj z przewodnikiem, który napisaliśmy sami} few {# kraje, każdy z przewodnikiem, który napisaliśmy sami} many {# krajów, każdy z przewodnikiem, który napisaliśmy sami} other {# kraju, każdy z przewodnikiem, który napisaliśmy sami}}: co się daje, czego nigdy się nie daje i które daty liczą się tam w ciągu roku.",
+    "seoDescription": "{count, plural, one {# kraj. Najpierw piszemy o nim przewodnik} few {# kraje. O każdym najpierw piszemy przewodnik} many {# krajów. O każdym najpierw piszemy przewodnik} other {# kraju. O każdym najpierw piszemy przewodnik}}: co się daje, czego nigdy się nie daje i które daty się liczą. Zamówienia otwieramy potem.",
     "seoTitle": "Dokąd możemy wysłać kwiaty"
   },
   "emails": {
