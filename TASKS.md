@@ -658,6 +658,7 @@ Every task: one PR, branch `task/TASK-NNN-<slug>`, PR title `<type>(<scope>): �
 | TASK-675 | Published new guides swept: honesty and schema on all 21, axe and visual with the form, one guide joins Lighthouse, the 504 occasion rows | `specs/051-more-destinations.md` · AC-11 (the 504 total), AC-15, AC-26, AC-27 | 0 | todo | frontend-implementer | — | TASK-671, TASK-672, TASK-673, TASK-674 | Brief: `docs/tasks/TASK-675.md`. Size M. The spec's close. Dispatch waits until the pending production release is promoted. |
 | TASK-676 | Product pages and homes under the 2000 ms lab LCP budget | 004 | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-676.md`. Overnight sweep 2026-12-10 finding LCP-EXC. |
 | TASK-677 | Docked phone buy bar holds still when the display font loads | 042 | 1 | todo | frontend-implementer | — | — | Brief: `docs/tasks/TASK-677.md`. Overnight sweep 2026-12-10 finding FONT-2. |
+| TASK-678 | Legal page for the company's link building service: `/{locale}/legal/link-building` in four locales, `noindex`, linked from the imprint only | `specs/041-trust-help-legal-pages.md` §14 A-founder-2026-12-22 · AC-52 | 1 | todo | frontend-implementer | — | TASK-624 | Brief: `docs/tasks/TASK-678.md`. The founder approves the exact text before merge. |
 
 ## Open decisions blocking tasks
 Mirrored from `plan/13-open-questions.md` §A. Owner: Ahmed (founder) unless noted. Due: 2026-09-21. Resolved rows stay until the source table is updated.
