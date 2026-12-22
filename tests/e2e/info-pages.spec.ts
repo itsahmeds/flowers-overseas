@@ -465,6 +465,10 @@ test.describe("QA-08 (TASK-532): no legal document scrolls sideways on a phone",
     "/en/legal/referral",
     "/de/rechtliches/empfehlungsprogramm",
     "/pl/informacje-prawne/program-polecen",
+    // Spec 041 A-founder-2026-12-22 (TASK-678).
+    "/en/legal/link-building",
+    "/de/rechtliches/linkaufbau",
+    "/pl/informacje-prawne/budowanie-linkow",
   ]) {
     test(`${path} is no wider than a 390 px viewport`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });

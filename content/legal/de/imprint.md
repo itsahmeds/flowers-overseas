@@ -17,6 +17,8 @@ links:
     label: "Über uns"
   - to: privacy
     label: "Datenschutzerklärung"
+  - to: link-building
+    label: "Linkaufbau für Unternehmen"
 labels:
   facts:
     name: "Unternehmen"
@@ -27,7 +29,7 @@ labels:
     email: "E-Mail"
     phone: "Telefon"
 source: machine
-updatedAt: "2026-10-25"
+updatedAt: "2026-12-22"
 ---
 
 ## Das Unternehmen {#the-company}

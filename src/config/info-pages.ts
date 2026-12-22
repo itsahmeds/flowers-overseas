@@ -45,6 +45,8 @@ export const INFO_PAGE_IDS = [
   "business-sent",
   // Spec 050 §5.2 "Spec 041", AC-44 (TASK-487): the referral programme terms, a legal document.
   "referral",
+  // Spec 041 §14 A-founder-2026-12-22, AC-52 (TASK-678): the company's link building service.
+  "link-building",
 ] as const;
 
 export const InfoPageIdSchema = z.enum(INFO_PAGE_IDS);
@@ -371,6 +373,18 @@ const infoPages: readonly z.input<typeof InfoPageEntrySchema>[] = [
     leafSlugs: leaves("referral", "empfehlungsprogramm", "program-polecen"),
     schemaTypes: ["BreadcrumbList"],
     requiresRegistration: false,
+    hreflang: false,
+  },
+  // Spec 041 §14 A-founder-2026-12-22 (TASK-678): `/{locale}/legal/link-building`,
+  // `/de/rechtliches/linkaufbau`, `/pl/informacje-prawne/budowanie-linkow`. A statement of fact
+  // about a service outside the flower shop: linked from the imprint only, so it has no site link,
+  // `noindex, follow` in every combination, and it names the seller, so it waits for the company.
+  {
+    id: "link-building",
+    family: "legal",
+    leafSlugs: leaves("link-building", "linkaufbau", "budowanie-linkow"),
+    schemaTypes: ["BreadcrumbList"],
+    requiresRegistration: true,
     hreflang: false,
   },
 ];

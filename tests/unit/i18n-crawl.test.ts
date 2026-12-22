@@ -154,7 +154,8 @@ describe("the document list", () => {
     );
     for (const locale of CRAWL_LOCALES) {
       const paths = [...legalDocumentPaths(locale)];
-      expect(paths, locale).toHaveLength(7);
+      // Eight with the link building page (spec 041 A-founder-2026-12-22, TASK-678).
+      expect(paths, locale).toHaveLength(8);
       expect(
         paths.every((path) => path.startsWith(`/${locale}/`)),
         locale,

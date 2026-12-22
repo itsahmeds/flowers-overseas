@@ -185,6 +185,9 @@ export const PAGE_TYPE_POLICY: Readonly<
   // Spec 050 §6 (TASK-487): the referral programme terms are `noindex, follow` whatever their
   // review state (thin legal text with no search demand), outside every sitemap.
   referral: "never",
+  // Spec 041 §14 A-founder-2026-12-22 clause 3 (TASK-678): the link building service page is not
+  // part of the flower shop: `noindex, follow` always, outside every sitemap.
+  "link-building": "never",
 };
 
 /**
