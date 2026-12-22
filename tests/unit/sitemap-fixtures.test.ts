@@ -111,7 +111,8 @@ describe(`${FIXTURE_DIR} is generated, not written`, () => {
     // TASK-624 (PR 831) published the imprint, terms and privacy in every launch locale once the
     // committed identity carried the support mailbox: twelve more pages, each `noindex` until a
     // lawyer signs it (spec 041 §2, §13 Q3), so 36 became 48 (TASK-633).
-    expect(info).toHaveLength(48);
+    // The link building page is `never`, one more in each of the four locales (TASK-678).
+    expect(info).toHaveLength(52);
     expect(info).toContain("https://flowersoverseas.com/en/legal/referral");
     for (const url of [
       "https://flowersoverseas.com/en/how-it-works",

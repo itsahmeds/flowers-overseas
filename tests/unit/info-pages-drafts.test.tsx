@@ -219,7 +219,8 @@ describe("T-23 / AC-23: each draft renders the untranslated line under its h1", 
           const notOpen = html.indexOf("data-fo-not-yet-open");
           expect(notOpen).toBeGreaterThan(h1);
           expect(line).toBeGreaterThan(notOpen);
-        } else if (pageId !== "imprint") {
+        } else if (pageId !== "imprint" && pageId !== "link-building") {
+          // Those two are statements of fact, with no draft line (spec 041 A-founder-2026-12-22).
           // After the draft line, inside the document's header.
           const draft = html.indexOf("data-fo-legal-draft-line");
           expect(draft).toBeGreaterThan(h1);
