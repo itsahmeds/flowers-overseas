@@ -24,13 +24,13 @@ index, the tests that pin the page list, `docs/codebase-map/`, this brief and th
 
 One dated bullet per `/review`, newest last.
 
-- **From `/review N` (YYYY-MM-DD):** what must change or be carried into this task.
+_None recorded._
 
 ## Escalations
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-_None recorded._
+- 2026-12-22, to the founder: approve the exact text, the related-company sentence above all, before the branch is pushed. Answer: `open`.
 
 ## Progress
 
@@ -38,11 +38,21 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-_Not started._
+- 2026-12-22: page, imprint link, policy, tests and fixtures built and committed; waiting for the founder's text approval, then push, PR and CI.
 
 ## Result
 
 What shipped, in one paragraph: the PR, the tests added per layer, the numbers a reviewer needs
 (budgets, counts), and anything handed to a later task.
 
-_Pending._
+AC-52 is built. Registry row `src/config/info-pages.ts` (`link-building`), policy `never` in
+`src/modules/seo/indexability.ts`, text in `content/legal/{en,en-gb,de,pl}/link-building.md`, one
+link added to each locale's imprint. `src/modules/content/legal.ts` gains `STATEMENTS_OF_FACT`
+(outside the first "Only touch" list): the page uses the imprint's layout, because the legal
+header's "Applies to buyers in the European Union" and the draft line are untrue for its readers.
+New test file `tests/unit/link-building-page.test.tsx` (13 cases); eight mutations each turned it
+red. Page-count pins and generated fixtures moved by exactly one page per locale. Seen in a
+browser at 1211 px and 375 px, no sideways scroll. The word "partner" stays banned (AC-30).
+
+`tests/unit/no-literal-disable.test.ts` "real tree" exceeds its 5 s limit on this Mac on `main`
+as well (load 4.7); it passes with a longer limit and `pnpm check:no-literal-disable` exits 0.
