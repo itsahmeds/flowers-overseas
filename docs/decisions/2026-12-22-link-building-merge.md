@@ -1,0 +1,1 @@
+| 2026-12-22 | none | PR 902 (TASK-678, the link building page) merged before its CI finished, a one-time exception. Its e2e shards then failed on one stale test list, fixed in PR 903. The merge commit's own CI run on `main` passed on its second attempt; the first failed `lighthouse` by 3 to 6 ms of LCP on three product pages. | The founder, 2026-12-22: "bro skips these checks" |
