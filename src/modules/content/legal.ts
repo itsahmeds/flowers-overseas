@@ -9,7 +9,8 @@
  *  - **The state is data.** `inForce: false` gives "Not in force yet" in the version header and
  *    `infoPages.legal.notInForce` above the contents; `inForce: true` with `lawyerReviewed: false`
  *    gives the effective date and `infoPages.legal.unreviewed`; a reviewed document in force has
- *    no draft line. The imprint is a statement of fact and renders none of them (AC-9).
+ *    no draft line. The imprint and the link building page (§14
+ *    A-founder-2026-12-22) are statements of fact and render none of them (AC-9).
  *  - **Indexing needs the lawyer** (AC-17, §13 Q3): the `reviewed` term the engine reads is
  *    `reviewed && lawyerReviewed`, so the whole set is `noindex,follow` until a lawyer signs it.
  *  - **No person is named** (§14 A-founder-2026-10-23 clause 4): the controller sentence names the
@@ -207,6 +208,16 @@ export interface LegalDocumentView {
   readonly breadcrumb: readonly InfoCrumbView[];
 }
 
+/**
+ * The pages that state facts instead of terms: the imprint, and the link building service page
+ * (spec 041 §14 A-founder-2026-12-22 clause 2), whose readers are not flower buyers, so a regime
+ * ("Applies to buyers in …") or a draft line about the website would be untrue on it.
+ */
+const STATEMENTS_OF_FACT: ReadonlySet<InfoPageId> = new Set([
+  "imprint",
+  "link-building",
+]);
+
 /** The legal file a locale renders, following `extends: en`; `undefined` when there is none. */
 function legalFile(
   pageId: InfoPageId,
@@ -366,7 +377,7 @@ export function legalDocumentView(
   const doc = file.content;
   const company = options.company ?? COMPANY;
   const where = `content/legal/${file.locale}/${pageId}.md`;
-  const imprint = pageId === "imprint";
+  const statement = STATEMENTS_OF_FACT.has(pageId);
 
   // The cookie notice's interim sections give way to one link once the privacy notice exists.
   const privacyHref = infoPageExists("privacy", locale, options)
@@ -446,7 +457,7 @@ export function legalDocumentView(
     pageId,
     locale,
     path,
-    kind: imprint ? "imprint" : "document",
+    kind: statement ? "imprint" : "document",
     seoTitle: doc.seoTitle,
     seoDescription: doc.seoDescription,
     h1: doc.h1,
@@ -459,14 +470,14 @@ export function legalDocumentView(
     inForce: doc.inForce,
     effectiveFrom: doc.effectiveFrom ?? undefined,
     regime: doc.regime,
-    draftLine: imprint ? undefined : draftLineOf(doc),
-    stamp: imprint
+    draftLine: statement ? undefined : draftLineOf(doc),
+    stamp: statement
       ? undefined
       : doc.inForce
         ? "infoPages.legal.inForce"
         : "infoPages.legal.notInForceYet",
     sections,
-    toc: imprint
+    toc: statement
       ? []
       : sections.map((section) => ({
           id: section.id,

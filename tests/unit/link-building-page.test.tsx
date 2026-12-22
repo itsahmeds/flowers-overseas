@@ -93,6 +93,14 @@ describe("T-56 / AC-52: the link building service page", () => {
       ).toEqual([]);
       expect(page).not.toMatch(/[€£$]\s?\d|\d\s?(?:€|zł|EUR|USD|GBP|PLN)/u);
       expect(page).not.toMatch(/[–—]/u);
+      // Clause 2: a statement of fact, with no version header, regime, draft line or stamp.
+      expect(page).not.toContain("data-fo-legal-version-header");
+      expect(legalDocumentView("link-building", locale)).toMatchObject({
+        kind: "imprint",
+        draftLine: undefined,
+        stamp: undefined,
+        toc: [],
+      });
     },
   );
 
