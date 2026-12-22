@@ -181,7 +181,8 @@ describe("T-23 / AC-23: a draft file for each of the ten pages, in de and pl", (
     });
     // Spec 041's ten pages, plus spec 022a's review policy in its legal machinery (TASK-373) and
     // spec 050's referral terms (TASK-487).
-    expect(drafts).toHaveLength(24);
+    // The link building page adds one per locale (TASK-678).
+    expect(drafts).toHaveLength(26);
     for (const file of drafts) {
       expect(file.source, file.path).toMatch(/^source: machine$/mu);
       // Review is the ledger's (spec 012b §2.9): no file claims it, and no draft has it.
@@ -322,7 +323,8 @@ describe("T-23 / AC-23, AC-20: no draft is in any sitemap", () => {
     // Spec 022a's review policy adds its two drafts (TASK-373), spec 050's referral terms two
     // more (TASK-487), and the committed support mailbox the imprint, terms and privacy six
     // (TASK-624, DEC-2).
-    expect(paths.size).toBe(24);
+    // The link building page is two more (TASK-678).
+    expect(paths.size).toBe(26);
     for (const locale of ["en", "en-gb", "de", "pl"]) {
       for (const row of staticSitemapEntries(locale, INDEXING)) {
         const path = new URL(row.loc).pathname;

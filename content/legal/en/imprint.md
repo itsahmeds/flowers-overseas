@@ -17,6 +17,8 @@ links:
     label: "About us"
   - to: privacy
     label: "Privacy notice"
+  - to: link-building
+    label: "Link building services"
 labels:
   facts:
     name: "Company"
@@ -27,7 +29,7 @@ labels:
     email: "Email"
     phone: "Phone"
 source: human
-updatedAt: "2026-10-24"
+updatedAt: "2026-12-22"
 ---
 
 ## The company {#the-company}

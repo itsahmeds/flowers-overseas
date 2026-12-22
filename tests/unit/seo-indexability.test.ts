@@ -176,6 +176,8 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       "business-sent",
       // Spec 050 §6 (TASK-487): the referral programme terms, `noindex, follow` always.
       "referral",
+      // Spec 041 A-founder-2026-12-22 (TASK-678): the link building service page.
+      "link-building",
     ]);
   });
 
@@ -256,6 +258,8 @@ describe("page-type policy (plan/02 §7, spec 004 AC-28)", () => {
       "business-sent": "never",
       // spec 050 §6 (TASK-487): the referral terms, thin legal text with no search demand.
       referral: "never",
+      // spec 041 A-founder-2026-12-22 clause 3 (TASK-678): not part of the flower shop.
+      "link-building": "never",
     });
   });
 });

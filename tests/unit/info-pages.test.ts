@@ -659,11 +659,12 @@ describe("T-17 / AC-17: the ten page types are byRule", () => {
     // Spec 041's ten; spec 011's florists family states its own answers (TASK-210): its
     // application and sent pages are `never`, pinned in `tests/unit/florists-seo.test.ts`.
     // Spec 048's business sent page and spec 050's referral terms are `never` too, pinned in
-    // `tests/unit/seo-indexability.test.ts` (TASK-480, TASK-487).
+    // `tests/unit/seo-indexability.test.ts` (TASK-480, TASK-487), and the link building page
+    // (spec 041 A-founder-2026-12-22, TASK-678) in `tests/unit/link-building-page.test.tsx`.
     for (const pageId of INFO_PAGE_IDS.filter(
       (id) =>
         infoPage(id).family !== "florists" &&
-        !["business-sent", "referral"].includes(id),
+        !["business-sent", "referral", "link-building"].includes(id),
     ))
       expect(PAGE_TYPE_POLICY[pageId]).toBe("byRule");
   });

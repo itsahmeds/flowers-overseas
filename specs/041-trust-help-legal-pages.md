@@ -937,7 +937,7 @@ Ruling:
 3. `noindex, follow` in every combination (`PAGE_TYPE_POLICY` `never`), outside every sitemap and hreflang set (`hreflang: false`). It is reached from the imprint's in-body links in every locale, not from the header, the footer or a buyer page: it is not part of the flower shop, and organic ranking comes first.
 4. No form, cookie, processor or personal data: no RoPA change.
 
-**AC-52** (new) In each launch locale the `link-building` page renders at the URL of clause 1 with one `<h1>`, names `company.legalName` as the seller and Grovant as the partner that helps deliver, contains no outside link and no price, is `noindex, follow` in the production descriptor, is in no hreflang set and no sitemap, does not exist while the company is unregistered, and is linked from that locale's imprint and from no footer, header or trust page.
+**AC-52** (new) In each launch locale the `link-building` page renders at the URL of clause 1 with one `<h1>`, names `company.legalName` as the seller and Grovant as the company it delivers the service together with (never the word "partner": AC-30 and `voice.ts` hold on this page too), contains no outside link and no price, is `noindex, follow` in the production descriptor, is in no hreflang set and no sitemap, does not exist while the company is unregistered, and is linked from that locale's imprint and from no footer, header or trust page.
 
 **T-56** (new, unit) covers AC-52: the four files parse and render; robots, canonical, hreflang and sitemap membership under the production fixture; absent under a `registered: false` fixture; the imprint view of each locale links it and the footer view does not.
 

@@ -151,7 +151,8 @@ describe("the info pages' schema fixtures are their own documents (AC-19, T-19)"
     // referral terms, and spec 048's business page, which has no de or pl file yet (TASK-434).
     // Plus the imprint, terms and privacy since the committed identity carried the support
     // mailbox (TASK-624, DEC-2).
-    const expected = { en: 15, "en-gb": 15, de: 14, pl: 14 } as const;
+    // Plus the link building page in every locale (spec 041 A-founder-2026-12-22, TASK-678).
+    const expected = { en: 16, "en-gb": 16, de: 15, pl: 15 } as const;
     for (const locale of LOCALES) {
       expect(SCHEMA_FIXTURES[`info-pages-${locale}.json`], locale).toHaveLength(
         expected[locale],
