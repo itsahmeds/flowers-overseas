@@ -34,6 +34,7 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     imprint: "/en/imprint",
     terms: "/en/legal/terms",
     privacy: "/en/legal/privacy",
+    "link-building": "/en/legal/link-building",
   },
   "en-gb": {
     "how-it-works": "/en-gb/how-it-works",
@@ -46,6 +47,7 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     imprint: "/en-gb/imprint",
     terms: "/en-gb/legal/terms",
     privacy: "/en-gb/legal/privacy",
+    "link-building": "/en-gb/legal/link-building",
   },
   de: {
     "how-it-works": "/de/so-funktioniert-es",
@@ -58,6 +60,7 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     imprint: "/de/impressum",
     terms: "/de/rechtliches/agb",
     privacy: "/de/rechtliches/datenschutz",
+    "link-building": "/de/rechtliches/linkaufbau",
   },
   pl: {
     "how-it-works": "/pl/jak-to-dziala",
@@ -70,6 +73,7 @@ const PATHS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     imprint: "/pl/dane-firmy",
     terms: "/pl/informacje-prawne/regulamin",
     privacy: "/pl/informacje-prawne/polityka-prywatnosci",
+    "link-building": "/pl/informacje-prawne/budowanie-linkow",
   },
 };
 
@@ -83,11 +87,13 @@ const IN_BODY: Readonly<Record<string, readonly string[]>> = {
   help: ["guarantee", "privacy", "delivery", "about"],
   about: ["how-it-works", "help", "imprint"],
   delivery: ["guarantee", "imprint"],
-  imprint: ["about", "privacy"],
+  // The imprint is the one page that links the link building page (§14 A-founder-2026-12-22).
+  imprint: ["about", "privacy", "link-building"],
   terms: ["cancellation", "guarantee", "privacy", "imprint"],
   privacy: ["cookies", "terms", "imprint"],
   cookies: ["cancellation", "privacy", "help"],
   cancellation: ["guarantee", "terms", "help"],
+  "link-building": ["imprint", "help"],
 };
 
 /**

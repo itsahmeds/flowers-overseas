@@ -40,6 +40,9 @@ the commit: what is done, what is next, anything a replacement agent must know. 
 here.
 
 - 2026-12-22: page, imprint link, policy, tests and fixtures built and committed; the founder approved the text the same day; pushed, PR and CI next.
+- 2026-12-22: PR 902 merged before its CI finished, on the founder's words "bro skips these checks".
+  Its browser jobs then failed on one stale list, the imprint's in-body links in
+  `tests/e2e/info-pages-crawl.spec.ts`; the follow-up PR adds the link and crawls the new page.
 
 ## Result
 
