@@ -30,7 +30,8 @@ _None recorded._
 
 One dated bullet per escalation: the question, who it went to, the answer or `open`.
 
-- 2026-12-22, to the founder: approve the exact text, the related-company sentence above all, before the branch is pushed. Answer: `open`.
+- 2026-12-22, to the founder: approve the exact text, the related-company sentence above all, before the branch is pushed. Answer: "Yes, publish it"
+  (2026-12-22, after reading the text, the related-company sentence included).
 
 ## Progress
 
@@ -38,7 +39,7 @@ One line per coherent step, newest last, written by the agent doing the work and
 the commit: what is done, what is next, anything a replacement agent must know. A finisher starts
 here.
 
-- 2026-12-22: page, imprint link, policy, tests and fixtures built and committed; waiting for the founder's text approval, then push, PR and CI.
+- 2026-12-22: page, imprint link, policy, tests and fixtures built and committed; the founder approved the text the same day; pushed, PR and CI next.
 
 ## Result
 
